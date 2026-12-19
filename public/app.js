@@ -67,8 +67,7 @@ $("createTournament").onclick=()=>{
   const matches=[];for(let i=0;i<entrants.length;i++)for(let j=i+1;j<entrants.length;j++)matches.push({a:i,b:j,id:i+"-"+j});
   tournamentState.matches=matches;
  }else{
-  let ids=entrants.map((_,i)=>i),round=0;
-  while(ids.length>1){const pairs=[];for(let i=0;i<ids.length;i+=2){if(ids[i+1]===undefined)pairs.push({bye:ids[i]});else pairs.push({a:ids[i],b:ids[i+1],id:round+"-"+i})}tournamentState.rounds.push(pairs);ids=pairs.map((p,i)=>p.bye!==undefined?p.bye:-(i+1));round++}
+  const first=[];for(let i=0;i<entrants.length;i+=2){if(entrants[i+1])first.push({a:entrants[i],b:entrants[i+1],id:"r0m"+i});else first.push({a:entrants[i],bye:true,id:"r0m"+i})}tournamentState.rounds=[first];tournamentState.currentRound=0;
  }
  renderTournament();
 };
@@ -86,7 +85,7 @@ function renderTournament(){
  box.querySelectorAll("[data-match]").forEach(el=>el.onchange=()=>{t.results[el.dataset.match]=el.value;if(t.format==="knockout")advanceKnockout();renderTournament()});
 }
 function advanceKnockout(){
- const t=tournamentState,round=t.rounds[t.currentRound];if(!round||t.currentRound>=t.rounds.length-1)return;
+ const t=tournamentState,round=t.rounds[t.currentRound];if(!round)return;
  if(round.some(m=>!m.bye&&!t.results[m.id]))return;
  const winners=[];round.forEach(m=>{if(m.bye){winners.push(m.a);return}const v=t.results[m.id];winners.push(v.startsWith("a")?m.a:m.b)});
  if(winners.length===1){t.champion=winners[0];return}
