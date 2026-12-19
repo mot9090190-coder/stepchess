@@ -91,3 +91,5 @@ body{background-color:#111318;background-image:radial-gradient(ellipse at 50% 0%
 .tournament-match small{color:#bba36a}
 .tournament-match select{max-width:55%;font-size:10px}
 @media(max-width:420px){.tournament-match{align-items:flex-start;flex-direction:column}.tournament-match select{max-width:100%;width:100%}}
+
+.bot-face.has-portrait{background-size:cover;background-position:center;background-repeat:no-repeat;filter:saturate(.78) contrast(1.08)}.bot-face.has-portrait:before,.bot-face.has-portrait:after{display:none}.bot-face.has-portrait b{background:linear-gradient(transparent,#0009);padding:5px 0 2px;text-shadow:0 1px 3px #000}
