@@ -102,3 +102,5 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 .player-token.has-portrait{background-size:cover;background-position:center;background-repeat:no-repeat;border:1px solid #c6a45e;box-shadow:0 0 0 2px #0008}
 .player-token.has-portrait{font-size:0;color:transparent}
 .bot-face.has-portrait{border:1px solid #b79a63;box-shadow:0 5px 16px #0008}
+
+#thinkPanel{border-color:#bda36d;background:linear-gradient(145deg,#29261f,#191a1f)}#thinkPanel input{width:100%;accent-color:#c9a65e}#thinkPanel strong{display:block;margin-top:7px;color:#d8bd7c;font:13px "DM Mono"}
