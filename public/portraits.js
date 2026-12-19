@@ -1,5 +1,5 @@
-// STEP CHESS portrait compatibility guard (v1.3.4)
-window.portraitCache = window.portraitCache || Object.create(null);
+// STEP CHESS portrait compatibility guard (v1.3.6)
+var portraitCache = window.portraitCache = window.portraitCache || Object.create(null);
 (()=>{
 const specs={
 parrot:["#5c9d69","#d9b46e","feathers","beak"],mellstroy:["#9a745e","#25201f","fade","beard"],
