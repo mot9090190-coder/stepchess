@@ -73,18 +73,12 @@ function getProfile(){return {name:playerName,color:pieceColor,board:boardTheme,
 function updatePiecePreview(){const p=$("pieceStylePreview");if(p){p.dataset.style=pieceStyle;p.innerHTML="<span class=\"preview-piece\">♜　♞　♝　♛　♚　♟</span><small>ПРЕДПРОСМОТР · "+pieceStyle.toUpperCase()+"</small>";}}function loadProfileUI(){$("profileName").value=playerName;$("pieceStyle").value=pieceStyle;document.querySelectorAll(".swatch").forEach(x=>x.classList.toggle("selected",x.dataset.color===pieceColor));document.querySelectorAll(".board-theme").forEach(x=>x.classList.toggle("selected",x.dataset.board===boardTheme));updatePiecePreview()}
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{pieceColor=b.dataset.color;localStorage.setItem("sc-color",pieceColor);loadProfileUI();applyTheme();render()});document.querySelectorAll(".board-theme").forEach(b=>b.onclick=()=>{boardTheme=b.dataset.board;localStorage.setItem("sc-board",boardTheme);loadProfileUI();applyTheme();render()});$("pieceStyle").onchange=()=>{pieceStyle=$("pieceStyle").value;localStorage.setItem("sc-style",pieceStyle);applyTheme();updatePiecePreview();render()};$("saveProfile").onclick=()=>{playerName=$("profileName").value.trim()||"Игрок";pieceStyle=$("pieceStyle").value;applyTheme();updatePiecePreview();render();["sc-name","sc-color","sc-board","sc-style"].forEach((k,i)=>localStorage.setItem(k,[playerName,pieceColor,boardTheme,pieceStyle][i]));toast("Профиль сохранён");if(online&&roomCode)socket.emit("profile:update",{code:roomCode,profile:getProfile()});back()};
 function applyBotPortrait(face,id){
- let data=null;try{data=window.stepPortraitData?window.stepPortraitData(id):null;}catch(e){}
- if(data&&data.src){
-  face.style.setProperty("background-image",'url("'+data.src+'")',"important");
-  face.style.setProperty("background-repeat","no-repeat","important");
-  if(Number.isInteger(data.index)){
-   const col=data.index%7,row=Math.floor(data.index/7),scale=face.classList.contains("dialogue-avatar")?.75:1.25;
-   face.style.setProperty("background-size",(448*scale)+"px "+(300*scale)+"px","important");
-   face.style.setProperty("background-position",(-col*64*scale)+"px "+(-row*75*scale)+"px","important");
-  }else{
-   face.style.setProperty("background-size","cover","important");face.style.setProperty("background-position","center 24%","important");
-  }
-  face.classList.add("has-portrait");face.classList.remove("portrait-fallback");face.title="Портрет персонажа";return;
+ let src="";try{src=window.stepPortrait?window.stepPortrait(id):"";}catch(e){}
+ if(src){
+  const img=document.createElement("img");img.className="portrait-image";img.alt=(bots.find(x=>x[0]===id)?.[1]||id);img.decoding="async";img.loading="eager";img.src=src;
+  img.onerror=()=>{img.remove();face.classList.remove("has-portrait");face.classList.add("portrait-fallback");face.textContent=(bots.find(x=>x[0]===id)?.[1]||id).split(" ").map(x=>x[0]).slice(0,2).join("");};
+  face.querySelector("b")?.remove();face.querySelector(".portrait-image")?.remove();face.prepend(img);
+  face.classList.add("has-portrait");face.classList.remove("portrait-fallback");face.title="Портрет: "+(bots.find(x=>x[0]===id)?.[1]||id);return;
  }
  face.classList.add("portrait-fallback");face.textContent=(bots.find(x=>x[0]===id)?.[1]||id).split(" ").map(x=>x[0]).slice(0,2).join("");
 }
