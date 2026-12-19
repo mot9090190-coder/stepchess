@@ -7,7 +7,7 @@ doom:["#60717d","#26313b","metal","mask"],lucifer:["#6c4b70","#1c1925","slick","
 chico:["#a77d69","#292a2d","wave","clean"],barret:["#9b765b","#302923","crop","beard"],light:["#d2ad8c","#34251f","part","clean"],l:["#e0c2a3","#1e1a19","messy","clean"],jason:["#b9a18a","#5c5b55","bald","mask"],#ryuk:["#d0b092","#171516","slick","clean"],joker:["#d6c1a2","#4c8d53","slick","clean"],sherlock:["#d0ae91","#6c513d","comb","clean"],vader:["#a8a7a3","#16191e","metal","mask"],walter:["#c59c79","#a5a09a","bald","goatee"],light:["#d2ad8c","#34251f","part","clean"],l:["#e0c2a3","#1e1a19","messy","clean"],jason:["#b9a18a","#5c5b55","bald","mask"],deathnote:["#d0b092","#171516","slick","clean"],joker:["#d6c1a2","#4c8d53","slick","clean"],sherlock:["#d0ae91","#6c513d","comb","clean"],vader:["#a8a7a3","#16191e","metal","mask"],walter:["#c59c79","#a5a09a","bald","goatee"],
 trump:["#b58b63","#d4a54c","comb","clean"],kim:["#a98b73","#252326","crop","clean"],
 kardashian:["#a87a68","#17171c","long","clean"],kai:["#a66f54","#171717","curl","clean"],
-aishru:["#a96f51","#171717","spike","clean"],messi:["#b88b70","#49382e","short","beard"],
+ishowspeed:["#a96f51","#171717","spike","clean"],messi:["#b88b70","#49382e","short","beard"],
 ronaldo:["#b78365","#292421","fade","clean"],batman:["#6c788d","#222a38","cowl","mask"],
 superman:["#b98669","#3d3029","wave","clean"],robin:["#b98569","#332a25","fringe","clean"],
 gojo:["#c7a58f","#e6e8ec","spike","clean"],patrick:["#c69a78","#b58a55","side","clean"],
