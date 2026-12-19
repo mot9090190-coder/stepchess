@@ -104,3 +104,14 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opac
 .bot-face.has-portrait{border:1px solid #b79a63;box-shadow:0 5px 16px #0008}
 
 #thinkPanel{border-color:#bda36d;background:linear-gradient(145deg,#29261f,#191a1f)}#thinkPanel input{width:100%;accent-color:#c9a65e}#thinkPanel strong{display:block;margin-top:7px;color:#d8bd7c;font:13px "DM Mono"}
+
+/* Monochrome chess masters photographic backdrop */
+#chessPortraitBackdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at center,#27272a 0%,#101114 72%)}
+#chessPortraitBackdrop:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101114c9,#10111455 48%,#101114c9),linear-gradient(0deg,#101114 0%,transparent 34%,#10111488 100%);backdrop-filter:grayscale(1)}
+.chess-bg-player{position:absolute;width:36%;height:58%;object-fit:cover;filter:grayscale(1) contrast(1.1) brightness(.55);opacity:.42;mix-blend-mode:screen;mask-image:linear-gradient(180deg,#000 50%,transparent 100%)}
+.chess-bg-player.p0{left:-5%;top:3%;object-position:center 20%;transform:rotate(-3deg)}
+.chess-bg-player.p1{right:-5%;top:0;object-position:center 18%;transform:rotate(3deg)}
+.chess-bg-player.p2{left:8%;bottom:-13%;height:55%;object-position:center 15%}
+.chess-bg-player.p3{right:8%;bottom:-15%;height:60%;object-position:center 15%}
+.chess-bg-player.p4{left:34%;top:14%;width:32%;height:70%;opacity:.18;object-position:center 10%}
+@media(max-width:700px){.chess-bg-player{width:58%;height:43%;opacity:.28}.chess-bg-player.p0{left:-18%}.chess-bg-player.p1{right:-18%}.chess-bg-player.p2{left:-8%;bottom:-15%}.chess-bg-player.p3{right:-8%;bottom:-16%}.chess-bg-player.p4{display:none}}
