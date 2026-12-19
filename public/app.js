@@ -75,14 +75,14 @@ document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{pieceColor=b.data
 function applyBotPortrait(face,id){
  let data=null;try{data=window.stepPortraitData?window.stepPortraitData(id):null;}catch(e){}
  if(data&&data.src){
-  face.style.backgroundImage='url("'+data.src+'")';
-  face.style.backgroundRepeat="no-repeat";
+  face.style.setProperty("background-image",'url("'+data.src+'")',"important");
+  face.style.setProperty("background-repeat","no-repeat","important");
   if(Number.isInteger(data.index)){
    const col=data.index%7,row=Math.floor(data.index/7),scale=face.classList.contains("dialogue-avatar")?.75:1.25;
-   face.style.backgroundSize=(448*scale)+"px "+(300*scale)+"px";
-   face.style.backgroundPosition=(-col*64*scale)+"px "+(-row*75*scale)+"px";
+   face.style.setProperty("background-size",(448*scale)+"px "+(300*scale)+"px","important");
+   face.style.setProperty("background-position",(-col*64*scale)+"px "+(-row*75*scale)+"px","important");
   }else{
-   face.style.backgroundSize="cover";face.style.backgroundPosition="center 24%";
+   face.style.setProperty("background-size","cover","important");face.style.setProperty("background-position","center 24%","important");
   }
   face.classList.add("has-portrait");face.classList.remove("portrait-fallback");face.title="Портрет персонажа";return;
  }
