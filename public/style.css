@@ -82,3 +82,12 @@ body{background-color:#111318;background-image:radial-gradient(ellipse at 50% 0%
 .analysis-table td:last-child{text-align:left;color:#c3c7ce}.quality-icon{font-size:17px;color:#e2c477}
 .think-setting input{width:100%;accent-color:#c9a65e}.think-setting strong{display:block;color:#d8bd7c;font:13px 'DM Mono';margin-top:7px}
 @media(max-width:700px){.bot-list{grid-template-columns:1fr}.bot-option{min-height:72px}}
+
+.tournament-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.tournament-fields input{width:100%;margin-top:6px}
+.tournament-results{margin-top:20px;padding:15px;background:#1b1e24;border:1px solid #464852;border-radius:10px}
+.tournament-results h3{font-size:13px;color:#d7bb79;margin:12px 0}
+.tournament-match{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff18;font-size:11px}
+.tournament-match small{color:#bba36a}
+.tournament-match select{max-width:55%;font-size:10px}
+@media(max-width:420px){.tournament-match{align-items:flex-start;flex-direction:column}.tournament-match select{max-width:100%;width:100%}}
