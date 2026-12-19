@@ -1,13 +1,30 @@
 const express = require("express");
 const http = require("http");
-const { Server } = require("socket.io");
 const path = require("path");
+const { Server } = require("socket.io");
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 const rooms = new Map();
+app.use(express.json({limit:"10kb"}));
 app.use(express.static(path.join(__dirname, "public")));
-app.get("/health", (_, res) => res.json({ ok: true, app: "STEP CHESS" }));
+try {
+  const stockfish = require("stockfish");
+  const enginePath = stockfish.findEngine("lite-single");
+  app.use("/engine", express.static(path.dirname(enginePath)));
+  app.get("/engine-status", (_,res)=>res.json({ok:true,engine:"Stockfish lite single-threaded"}));
+} catch (err) {
+  console.error("Stockfish package unavailable:", err.message);
+  app.get("/engine-status", (_,res)=>res.status(503).json({ok:false}));
+}
+app.post("/api/fuz/verify", (req,res) => {
+  const expected = process.env.FUZ_PROMO_CODE;
+  if (!expected) return res.status(503).json({valid:false,error:"not_configured"});
+  const supplied = String(req.body?.code || "");
+  const valid = supplied.length === expected.length && require("crypto").timingSafeEqual(Buffer.from(supplied),Buffer.from(expected));
+  res.status(valid?200:401).json({valid});
+});
+app.get("/health", (_, res) => res.json({ ok: true, app: "STEP CHESS", engine: !!process.env.FUZ_PROMO_CODE }));
 io.on("connection", socket => {
   socket.on("room:create", ({ name }) => {
     const code = Math.random().toString(36).slice(2, 8).toUpperCase();
