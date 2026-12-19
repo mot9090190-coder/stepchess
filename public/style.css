@@ -34,3 +34,5 @@
 .night-preview{background:linear-gradient(90deg,#477c6a 50%,#205440 50%)}.classic-preview{background:linear-gradient(90deg,#d6d9c8 50%,#708f70 50%)}.sunset-preview{background:linear-gradient(90deg,#b5a27d 50%,#6d805b 50%)}
 body[data-pitch="plain"] .sq{background:transparent!important}body[data-pitch="turf"] .board{background-image:repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 4px),repeating-linear-gradient(0deg,#00000005 0 1px,transparent 1px 4px)}
 @media(max-width:650px){.board-shell{grid-template-columns:35px minmax(0,1fr);padding:7px;gap:6px}.pitch-score{font-size:7px}.score-track{width:10px}.bot-list{max-height:310px}.bot-option{padding:7px}.bot-portrait{width:39px;height:43px}.sq img{width:84%;height:90%}}
+
+.kit-carlsen{background:linear-gradient(145deg,#b9a35e,#26352a)}.kit-carlsen .portrait-body{background:#172e27;border-color:#d5bd75}
