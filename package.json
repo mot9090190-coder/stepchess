@@ -1,10 +1,10 @@
 {
-  "name": "step-chess",
-  "version": "1.0.0",
-  "private": true,
-  "description": "STEP CHESS online chess rooms",
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=20" },
-  "dependencies": { "chess.js": "^1.4.0", "express": "^4.21.2", "socket.io": "^4.8.1" }
+  "name":"step-chess",
+  "version":"1.1.0",
+  "private":true,
+  "description":"STEP CHESS football edition with Stockfish",
+  "main":"server.js",
+  "scripts":{"start":"node server.js"},
+  "engines":{"node":">=20"},
+  "dependencies":{"chess.js":"^1.4.0","express":"^4.21.2","socket.io":"^4.8.1","stockfish":"^19.0.2"}
 }
