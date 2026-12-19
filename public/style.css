@@ -41,3 +41,10 @@ body[data-style="hero"] .piece{font-family:Georgia,serif;text-shadow:2px 2px 0 #
 .bot-face.caruana i{background:#382c25;width:25px;height:11px}
 .bot-face.pep i{background:#d0c7b4;width:26px;height:7px;box-shadow:none}.bot-face.pep:before{box-shadow:0 9px 0 -3px #44362f}
 .bot-face.stark i{background:#33251f;width:25px;height:10px}.bot-face.stark:before{box-shadow:0 9px 0 -2px #51372e}
+
+/* STEP CHESS 1.2.0: visible build marker, refreshed page backdrop and runtime diagnostics */
+.app-version{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid #718b4a88;border-radius:6px;background:#26321d;color:#d8f27b;font:9px "DM Mono";letter-spacing:.5px;white-space:nowrap}
+body{background:radial-gradient(ellipse at 50% 0%,#35472d 0%,#1c281c 34%,#101710 72%,#0a0e0b 100%);background-attachment:fixed}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 12% 72%,#b4d77b0b,transparent 28%),radial-gradient(circle at 88% 25%,#8ba8ce0a,transparent 30%)}
+.runtime-error{position:fixed;z-index:100;left:12px;right:12px;bottom:12px;padding:12px 14px;border:1px solid #a94c45;border-radius:8px;background:#351b1b;color:#ffe1dc;font:12px Manrope;box-shadow:0 8px 30px #0008}
+@media(max-width:420px){.top-right{gap:6px}.app-version{font-size:8px;padding:4px 6px}.profile-mini{margin-left:2px}}
