@@ -48,3 +48,19 @@ body{background:radial-gradient(ellipse at 50% 0%,#35472d 0%,#1c281c 34%,#101710
 body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 12% 72%,#b4d77b0b,transparent 28%),radial-gradient(circle at 88% 25%,#8ba8ce0a,transparent 30%)}
 .runtime-error{position:fixed;z-index:100;left:12px;right:12px;bottom:12px;padding:12px 14px;border:1px solid #a94c45;border-radius:8px;background:#351b1b;color:#ffe1dc;font:12px Manrope;box-shadow:0 8px 30px #0008}
 @media(max-width:420px){.top-right{gap:6px}.app-version{font-size:8px;padding:4px 6px}.profile-mini{margin-left:2px}}
+
+
+/* v1.2.2 board themes */
+body[data-board="marble"] .sq.light{background:#eee9df}
+body[data-board="marble"] .sq.dark{background:#92908b}
+body[data-board="ocean"] .sq.light{background:#d5e8e8}
+body[data-board="ocean"] .sq.dark{background:#4d8790}
+body[data-board="forest"] .sq.light{background:#d8e2c6}
+body[data-board="forest"] .sq.dark{background:#55734d}
+body[data-board="stadium"] .sq.light{background:#e1e5d4}
+body[data-board="stadium"] .sq.dark{background:#547d57}
+body[data-style="football"] .piece{font-family:"DejaVu Sans",serif;text-shadow:0 2px 0 #182b18,0 0 7px #d8f27b66}
+body[data-style="galactic"] .piece{filter:drop-shadow(0 0 5px #83b9ff);-webkit-text-stroke:1px #243c70}
+body[data-style="hero"] .piece{filter:drop-shadow(0 0 5px #d8f27b);-webkit-text-stroke:1px #604a22}
+button{ -webkit-tap-highlight-color:transparent }
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
