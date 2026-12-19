@@ -8,7 +8,7 @@ const bots=[
 {id:"captain",name:"Лео Капитан",role:"Капитан команды",elo:1600,depth:11,kit:"captain",badge:"CAPTAIN",desc:"Сильный универсальный соперник."},
 {id:"veteran",name:"Диего Ветеран",role:"Опытный защитник",elo:1900,depth:14,kit:"veteran",badge:"VETERAN",desc:"Терпеливый и позиционно сильный."},
 {id:"champion",name:"Ник Чемпион",role:"Звезда клуба",elo:2300,depth:17,kit:"champion",badge:"ELITE",desc:"Серьёзный вызов для опытных игроков."},
-{id:"grandmaster",name:"Василий Мельников",role:"Легенда · 3200",elo:3200,depth:20,kit:"legend",badge:"LEGEND",desc:"Легендарный образ. Сила зависит от доступной глубины движка."}
+{id:"carlsen",name:"Магнус Карлсен",role:"Чемпион · 3200",elo:3200,depth:20,kit:"carlsen",badge:"WORLD CLASS",desc:"Образ чемпиона. Сила зависит от доступной глубины движка."},\n{id:"grandmaster",name:"Василий Мельников",role:"Легенда · 3200",elo:3200,depth:20,kit:"legend",badge:"LEGEND",desc:"Легендарный образ. Сила зависит от доступной глубины движка."}
 ];
 const glyph={wk:"♔",wq:"♕",wr:"♖",wb:"♗",wn:"♘",wp:"♙",bk:"♚",bq:"♛",br:"♜",bb:"♝",bn:"♞",bp:"♟"};
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").classList.remove("show"),2500)}
