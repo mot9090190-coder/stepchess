@@ -4,7 +4,7 @@ var portraitCache = window.portraitCache = window.portraitCache || Object.create
 const specs={
 parrot:["#5c9d69","#d9b46e","feathers","beak"],mellstroy:["#9a745e","#25201f","fade","beard"],
 doom:["#60717d","#26313b","metal","mask"],lucifer:["#6c4b70","#1c1925","slick","goatee"],
-chico:["#a77d69","#292a2d","wave","clean"],barret:["#9b765b","#302923","crop","beard"],light:["#d2ad8c","#34251f","part","clean"],l:["#e0c2a3","#1e1a19","messy","clean"],jason:["#b9a18a","#5c5b55","bald","mask"],deathnote:["#d0b092","#171516","slick","clean"],joker:["#d6c1a2","#4c8d53","slick","clean"],sherlock:["#d0ae91","#6c513d","comb","clean"],vader:["#a8a7a3","#16191e","metal","mask"],walter:["#c59c79","#a5a09a","bald","goatee"],
+chico:["#a77d69","#292a2d","wave","clean"],barret:["#9b765b","#302923","crop","beard"],light:["#d2ad8c","#34251f","part","clean"],l:["#e0c2a3","#1e1a19","messy","clean"],jason:["#b9a18a","#5c5b55","bald","mask"],deathnote:["#d0b092","#171516","slick","clean"],joker:["#d6c1a2","#4c8d53","slick","clean"],sherlock:["#d0ae91","#6c513d","comb","clean"],vader:["#a8a7a3","#16191e","metal","mask"],walter:["#c59c79","#a5a09a","bald","goatee"],light:["#d2ad8c","#34251f","part","clean"],l:["#e0c2a3","#1e1a19","messy","clean"],jason:["#b9a18a","#5c5b55","bald","mask"],deathnote:["#d0b092","#171516","slick","clean"],joker:["#d6c1a2","#4c8d53","slick","clean"],sherlock:["#d0ae91","#6c513d","comb","clean"],vader:["#a8a7a3","#16191e","metal","mask"],walter:["#c59c79","#a5a09a","bald","goatee"],
 trump:["#b58b63","#d4a54c","comb","clean"],kim:["#a98b73","#252326","crop","clean"],
 kardashian:["#a87a68","#17171c","long","clean"],kai:["#a66f54","#171717","curl","clean"],
 aishru:["#a96f51","#171717","spike","clean"],messi:["#b88b70","#49382e","short","beard"],
@@ -40,6 +40,8 @@ let accessory="";
 if(id==="chico") accessory='<path d="M30 43 Q40 37 48 43 M52 43 Q60 37 70 43" stroke="#e7e2d7" stroke-width="2" fill="none"/>';
 if(id==="stark") accessory='<path d="M38 64 L50 72 62 64" fill="none" stroke="#d4b46c" stroke-width="2"/><circle cx="50" cy="74" r="5" fill="#72c7db" stroke="#d4b46c"/>';
 if(id==="gojo") accessory='<rect x="27" y="37" width="46" height="12" rx="6" fill="#20232a"/>';
+if(id==="jason") accessory='<path d="M31 35 Q50 20 69 35 L67 58 Q50 70 33 58Z" fill="#c6bda9" stroke="#514d47" stroke-width="2"/><circle cx="42" cy="45" r="2" fill="#252525"/><circle cx="58" cy="45" r="2" fill="#252525"/>';
+if(id==="light") accessory='<path d="M29 34 Q50 22 72 34" fill="none" stroke="#b18b4d" stroke-width="2"/>';
 if(id==="jason") accessory='<path d="M31 35 Q50 20 69 35 L67 58 Q50 70 33 58Z" fill="#c6bda9" stroke="#514d47" stroke-width="2"/><circle cx="42" cy="45" r="2" fill="#252525"/><circle cx="58" cy="45" r="2" fill="#252525"/>';
 if(id==="light") accessory='<path d="M29 34 Q50 22 72 34" fill="none" stroke="#b18b4d" stroke-width="2"/>';
 if(id==="pep") accessory='<path d="M28 38 Q50 25 72 38" fill="none" stroke="#d7d0c5" stroke-width="4"/>';
