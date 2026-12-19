@@ -16,7 +16,7 @@ kasparov:["#bd9275","#332b26","thick","beard"],fischer:["#c29a7b","#b38c5d","lon
 tal:["#c69a7b","#30251f","dark","beard"],capablanca:["#cba487","#302b29","part","clean"],
 anand:["#a9785f","#28231f","short","moustache"],polgar:["#c89c80","#573a2d","bob","clean"],
 nakamura:["#bb8c70","#292522","short","stubble"],caruana:["#c49a7d","#392d28","part","clean"],
-pep:["#b79a7e","#d0c8b9","bald","stubble"],stark:["#bd8b70","#34251f","dark","goatee"]
+pep:["#b79a7e","#d0c8b9","bald","stubble"],stark:["#bd8b70","#34251f","dark","goatee"],light:["#d2ad8c","#34251f","part","clean"],l:["#e0c2a3","#1e1a19","messy","clean"],jason:["#b9a18a","#5c5b55","bald","mask"],deathnote:["#d0b092","#171516","slick","clean"],joker:["#d6c1a2","#4c8d53","slick","clean"],sherlock:["#d0ae91","#6c513d","comb","clean"],vader:["#a8a7a3","#16191e","metal","mask"],walter:["#c59c79","#a5a09a","bald","goatee"]
 };
 const esc=s=>encodeURIComponent(s);
 function make(id){
@@ -44,6 +44,12 @@ if(id==="jason") accessory='<path d="M31 35 Q50 20 69 35 L67 58 Q50 70 33 58Z" f
 if(id==="light") accessory='<path d="M29 34 Q50 22 72 34" fill="none" stroke="#b18b4d" stroke-width="2"/>';
 if(id==="jason") accessory='<path d="M31 35 Q50 20 69 35 L67 58 Q50 70 33 58Z" fill="#c6bda9" stroke="#514d47" stroke-width="2"/><circle cx="42" cy="45" r="2" fill="#252525"/><circle cx="58" cy="45" r="2" fill="#252525"/>';
 if(id==="light") accessory='<path d="M29 34 Q50 22 72 34" fill="none" stroke="#b18b4d" stroke-width="2"/>';
+if(id==="jason") accessory='<path d="M31 35 Q50 20 69 35 L67 58 Q50 70 33 58Z" fill="#c6bda9" stroke="#514d47" stroke-width="2"/><circle cx="42" cy="45" r="2" fill="#252525"/><circle cx="58" cy="45" r="2" fill="#252525"/>';
+if(id==="light") accessory='<path d="M29 34 Q50 22 72 34" fill="none" stroke="#b18b4d" stroke-width="2"/>';
+if(id==="l") accessory='<path d="M29 38 Q50 27 71 38" fill="none" stroke="#292522" stroke-width="5"/>';
+if(id==="joker") accessory='<path d="M25 28 L39 35 M75 28 L61 35" stroke="#b43a4a" stroke-width="4"/>';
+if(id==="sherlock") accessory='<path d="M25 32 Q50 22 75 32 L70 43 Q50 35 30 43Z" fill="#55483c" opacity=".9"/>';
+if(id==="vader") accessory='<path d="M30 44 L70 44 65 72 35 72Z" fill="#20262c" stroke="#89939a" stroke-width="2"/><path d="M38 53 H62 M40 61 H60" stroke="#aeb8bf" stroke-width="2"/>';
 if(id==="pep") accessory='<path d="M28 38 Q50 25 72 38" fill="none" stroke="#d7d0c5" stroke-width="4"/>';
 if(id==="patrick"||id==="jane") accessory='<path d="M31 39 Q50 33 69 39" fill="none" stroke="#d7b56e" stroke-width="1.5"/>';
 if(id==="parrot") accessory='<path d="M50 43 L61 49 50 54Z" fill="#e3bb42"/>';
