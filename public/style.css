@@ -27,3 +27,17 @@ body[data-style="hero"] .piece{font-family:Georgia,serif;text-shadow:2px 2px 0 #
 .bot-face.stark{background:linear-gradient(145deg,#9a6b55,#344252)}.bot-face.stark:before{box-shadow:0 -6px 0 4px #35251f}
 .game-summary{margin-top:13px;padding:13px;border:1px solid #3c4938;border-radius:8px;background:#141b14;font-size:10px;line-height:1.8;color:#cbd5c5}
 .game-summary strong{color:var(--accent)}.move-mark{font-size:11px;margin-left:4px;color:#d8f27b}.move-mark.bad{color:#f18a79}.move-mark.good{color:#a9d5ff}
+
+.bot-face i{position:absolute;z-index:2;top:3px;left:50%;transform:translateX(-50%);width:25px;height:13px;border-radius:13px 13px 4px 4px;background:#49372b;box-shadow:0 2px 0 #2a2925}
+.bot-face:before{z-index:1}.bot-face:after{z-index:0}.bot-face b{z-index:3}
+.bot-face.carlsen i{background:#9b805e;width:23px;height:10px}.bot-face.carlsen:before{box-shadow:0 -2px 0 2px #9b805e}
+.bot-face.kasparov i{background:#3c3028;width:27px;height:13px}.bot-face.kasparov:after{background:linear-gradient(#6e7377,#333c42)}
+.bot-face.fischer i{background:#b08a5c;width:28px;height:16px;transform:translateX(-50%) rotate(-8deg)}
+.bot-face.capablanca i{background:#302c29;width:24px;height:11px}
+.bot-face.tal i{background:#392b24;width:26px;height:12px}.bot-face.tal:before{box-shadow:0 8px 0 -4px #50372a}
+.bot-face.polgar i{background:#49352d;width:27px;height:15px;border-radius:12px 12px 3px 3px}
+.bot-face.anand i{background:#28231f;width:25px;height:10px}.bot-face.anand:before{background:linear-gradient(90deg,#9a684c,#d8a783 50%,#9a684c)}
+.bot-face.nakamura i{background:#292723;width:27px;height:13px}
+.bot-face.caruana i{background:#382c25;width:25px;height:11px}
+.bot-face.pep i{background:#d0c7b4;width:26px;height:7px;box-shadow:none}.bot-face.pep:before{box-shadow:0 9px 0 -3px #44362f}
+.bot-face.stark i{background:#33251f;width:25px;height:10px}.bot-face.stark:before{box-shadow:0 9px 0 -2px #51372e}
