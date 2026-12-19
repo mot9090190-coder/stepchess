@@ -66,6 +66,6 @@ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120"><defs><
 return "data:image/svg+xml;charset=utf-8,"+esc(svg);
 }
 const rosterSlots={"parrot":0,"mellstroy":1,"doom":2,"lucifer":3,"chico":4,"barret":5,"trump":6,"kim":7,"kardashian":8,"kai":9,"ishowspeed":10,"messi":11,"ronaldo":12,"batman":13,"superman":14,"robin":15,"gojo":16,"capablanca":17,"tal":18,"polgar":19,"fischer":20,"anand":21,"kasparov":22,"nakamura":23,"caruana":24,"carlsen":25,"pep":26,"l":27};
-window.stepPortraitData=id=>{const index=rosterSlots[id];return Number.isInteger(index)?{src:"/portraits/roster.webp",index}: {src:make(id),index:null};};
+window.stepPortraitData=id=>({src:make(id),index:null});
 window.stepPortrait=id=>make(id);
 })();
