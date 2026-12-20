@@ -78,8 +78,8 @@ function applyBotPortrait(face,id){
  if(data&&data.src&&Number.isInteger(data.index)){
   const col=data.index%7,row=Math.floor(data.index/7);
   face.querySelector("b")?.remove();face.querySelector(".portrait-image")?.remove();
-  face.style.backgroundImage="url("+data.src+")";face.style.backgroundRepeat="no-repeat";
-  face.style.backgroundSize="700% 400%";face.style.backgroundPosition=(col*100/6)+"% "+(row*100/3)+"%";
+  face.style.setProperty("background-image","url("+data.src+")","important");face.style.setProperty("background-repeat","no-repeat","important");
+  face.style.setProperty("background-size","700% 400%","important");face.style.setProperty("background-position",(col*100/6)+"% "+(row*100/3)+"%","important");
   face.classList.add("has-portrait");face.classList.remove("portrait-fallback");face.title="Портрет: "+name;return;
  }
  face.style.backgroundImage="";face.classList.add("portrait-fallback");face.textContent=name.split(" ").map(x=>x[0]).slice(0,2).join("");
