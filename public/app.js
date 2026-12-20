@@ -73,16 +73,31 @@ function getProfile(){return {name:playerName,color:pieceColor,board:boardTheme,
 function updatePiecePreview(){const p=$("pieceStylePreview");if(p){p.dataset.style=pieceStyle;p.innerHTML="<span class=\"preview-piece\">♜　♞　♝　♛　♚　♟</span><small>ПРЕДПРОСМОТР · "+pieceStyle.toUpperCase()+"</small>";}}function loadProfileUI(){$("profileName").value=playerName;$("pieceStyle").value=pieceStyle;document.querySelectorAll(".swatch").forEach(x=>x.classList.toggle("selected",x.dataset.color===pieceColor));document.querySelectorAll(".board-theme").forEach(x=>x.classList.toggle("selected",x.dataset.board===boardTheme));updatePiecePreview()}
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{pieceColor=b.dataset.color;localStorage.setItem("sc-color",pieceColor);loadProfileUI();applyTheme();render()});document.querySelectorAll(".board-theme").forEach(b=>b.onclick=()=>{boardTheme=b.dataset.board;localStorage.setItem("sc-board",boardTheme);loadProfileUI();applyTheme();render()});$("pieceStyle").onchange=()=>{pieceStyle=$("pieceStyle").value;localStorage.setItem("sc-style",pieceStyle);applyTheme();updatePiecePreview();render()};$("saveProfile").onclick=()=>{playerName=$("profileName").value.trim()||"Игрок";pieceStyle=$("pieceStyle").value;applyTheme();updatePiecePreview();render();["sc-name","sc-color","sc-board","sc-style"].forEach((k,i)=>localStorage.setItem(k,[playerName,pieceColor,boardTheme,pieceStyle][i]));toast("Профиль сохранён");if(online&&roomCode)socket.emit("profile:update",{code:roomCode,profile:getProfile()});back()};
 function applyBotPortrait(face,id){
- const data=window.stepPortraitData?window.stepPortraitData(id):null;
  const name=bots.find(x=>x[0]===id)?.[1]||id;
- if(data&&data.src&&Number.isInteger(data.index)){
-  const col=data.index%7,row=Math.floor(data.index/7);
-  face.querySelector("b")?.remove();face.querySelector(".portrait-image")?.remove();
-  face.style.setProperty("background-image","url("+data.src+")","important");face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size","700% 400%","important");face.style.setProperty("background-position",(col*100/6)+"% "+(row*100/3)+"%","important");
-  face.classList.add("has-portrait");face.classList.remove("portrait-fallback");face.title="Портрет: "+name;return;
+ const initials=name.split(" ").map(x=>x[0]).slice(0,2).join("");
+ const svgPortrait=typeof window.stepPortrait==="function"?window.stepPortrait(id):"";
+ face.querySelector(".portrait-image")?.remove();
+ face.querySelector("b")?.remove();
+ face.style.setProperty("background-image","none","important");
+ face.style.setProperty("background-size","auto","important");
+ face.style.setProperty("background-position","center","important");
+ if(svgPortrait&&svgPortrait.startsWith("data:image/svg+xml")){
+  const img=document.createElement("img");
+  img.className="portrait-image";
+  img.alt=name;
+  img.decoding="sync";
+  img.draggable=false;
+  img.src=svgPortrait;
+  img.onerror=()=>{img.remove();face.classList.remove("has-portrait");face.classList.add("portrait-fallback");face.textContent=initials;};
+  face.prepend(img);
+  face.classList.add("has-portrait");
+  face.classList.remove("portrait-fallback");
+  face.title="Портрет: "+name;
+  return;
  }
- face.style.backgroundImage="";face.classList.add("portrait-fallback");face.textContent=name.split(" ").map(x=>x[0]).slice(0,2).join("");
+ face.classList.remove("has-portrait");
+ face.classList.add("portrait-fallback");
+ face.textContent=initials;
 }
 function loadBotPortrait(id,face){applyBotPortrait(face,id);}
 function renderBots(){$("botList").innerHTML="";bots.forEach((b,i)=>{const el=document.createElement("button");el.className="bot-option"+(selectedBot===b[0]?" selected":"");el.innerHTML='<span class="bot-face '+b[0]+'"><b>'+b[1].split(" ").map(x=>x[0]).join("").slice(0,2)+'</b><i>'+String(i+1).padStart(2,"0")+'</i></span><span class="bot-copy"><b>'+b[1]+'</b><small class="bot-meta"><span>OPPONENT PROFILE</span><span>COMPUTER PLAYER</span></small></span><strong>~'+b[2]+'<small>ELO</small></strong><span class="bot-select-mark">↗</span>';el.onclick=()=>{selectedBot=b[0];botDepth=b[4];renderBots()};$("botList").append(el);loadBotPortrait(b[0],el.querySelector(".bot-face"))})}$("startBot").onclick=async()=>{const b=bots.find(x=>x[0]===selectedBot);mode="bot";online=false;engineMode=fuzEnabled?"fuz":"bot";botDepth=b[4];game.reset();playerProfiles={w:getProfile(),b:{color:"ivory"}};$("topName").textContent=b[1];$("topDetail").textContent=b[2]+" ELO · "+b[5]+" · "+b[6];lastBotSpeechResult="";botSpeechIndex=0;botSay("greeting");$("topToken").textContent="♟";$("dialogueAvatar").style.backgroundImage="";$("dialogueAvatar").textContent=b[1].split(" ").map(x=>x[0]).join("").slice(0,2);applyBotPortrait($("dialogueAvatar"),b[0]);$("dialogueSpeaker").textContent=b[1].toUpperCase();fatalityTriggered=false;startGame("bot");try{await loadEngine();toast(fuzEnabled?"Fuz активен · Stockfish играет за тебя":"Stockfish готов · "+b[1]);scheduleEngineMove()}catch(e){toast("Stockfish: "+e.message)}};
