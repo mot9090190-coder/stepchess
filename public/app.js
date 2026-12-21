@@ -75,31 +75,28 @@ document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{pieceColor=b.data
 function applyBotPortrait(face,id){
  const name=bots.find(x=>x[0]===id)?.[1]||id;
  const initials=name.split(" ").map(x=>x[0]).slice(0,2).join("");
- const svgPortrait=typeof window.stepPortrait==="function"?window.stepPortrait(id):"";
+ const portraitSlots={parrot:0,mellstroy:1,doom:2,lucifer:3,chico:4,barret:5,trump:6,kim:7,kardashian:8,kai:9,ishowspeed:10,messi:11,ronaldo:12,batman:13,superman:14,robin:15,gojo:16,capablanca:17,tal:18,polgar:19,fischer:20,anand:21,kasparov:22,nakamura:23,caruana:24,carlsen:25,jane:26,pep:27,l:28};
  face.querySelector(".portrait-image")?.remove();
  face.querySelector("b")?.remove();
+ const slot=portraitSlots[id];
+ if(Number.isInteger(slot)){
+  const col=slot%6,row=Math.floor(slot/6);
+  face.style.setProperty("background-image",'url("/portraits-user-atlas.webp?v=1.3.19")',"important");
+  face.style.setProperty("background-repeat","no-repeat","important");
+  face.style.setProperty("background-size","600% 500%","important");
+  face.style.setProperty("background-position",((col/5)*100)+"% "+((row/4)*100)+"%","important");
+  face.classList.add("has-portrait");
+  face.classList.remove("portrait-fallback");
+  face.title="Твой портрет: "+name;
+  return;
+ }
  face.style.setProperty("background-image","none","important");
  face.style.setProperty("background-size","auto","important");
  face.style.setProperty("background-position","center","important");
- if(svgPortrait&&svgPortrait.startsWith("data:image/svg+xml")){
-  const img=document.createElement("img");
-  img.className="portrait-image";
-  img.alt=name;
-  img.decoding="sync";
-  img.draggable=false;
-  img.src=svgPortrait;
-  img.onerror=()=>{img.remove();face.classList.remove("has-portrait");face.classList.add("portrait-fallback");face.textContent=initials;};
-  face.prepend(img);
-  face.classList.add("has-portrait");
-  face.classList.remove("portrait-fallback");
-  face.title="Портрет: "+name;
-  return;
- }
  face.classList.remove("has-portrait");
  face.classList.add("portrait-fallback");
  face.textContent=initials;
-}
-function loadBotPortrait(id,face){applyBotPortrait(face,id);}
+}function loadBotPortrait(id,face){applyBotPortrait(face,id);}
 function renderBots(){$("botList").innerHTML="";bots.forEach((b,i)=>{const el=document.createElement("button");el.className="bot-option"+(selectedBot===b[0]?" selected":"");el.innerHTML='<span class="bot-face '+b[0]+'"><b>'+b[1].split(" ").map(x=>x[0]).join("").slice(0,2)+'</b><i>'+String(i+1).padStart(2,"0")+'</i></span><span class="bot-copy"><b>'+b[1]+'</b><small class="bot-meta"><span>OPPONENT PROFILE</span><span>COMPUTER PLAYER</span></small></span><strong>~'+b[2]+'<small>ELO</small></strong><span class="bot-select-mark">↗</span>';el.onclick=()=>{selectedBot=b[0];botDepth=b[4];renderBots()};$("botList").append(el);loadBotPortrait(b[0],el.querySelector(".bot-face"))})}$("startBot").onclick=async()=>{const b=bots.find(x=>x[0]===selectedBot);mode="bot";online=false;engineMode=fuzEnabled?"fuz":"bot";botDepth=b[4];game.reset();playerProfiles={w:getProfile(),b:{color:"ivory"}};$("topName").textContent=b[1];$("topDetail").textContent=b[2]+" ELO · "+b[5]+" · "+b[6];lastBotSpeechResult="";botSpeechIndex=0;botSay("greeting");$("topToken").textContent="♟";$("dialogueAvatar").style.backgroundImage="";$("dialogueAvatar").textContent=b[1].split(" ").map(x=>x[0]).join("").slice(0,2);applyBotPortrait($("dialogueAvatar"),b[0]);$("dialogueSpeaker").textContent=b[1].toUpperCase();fatalityTriggered=false;startGame("bot");try{await loadEngine();toast(fuzEnabled?"Fuz активен · Stockfish играет за тебя":"Stockfish готов · "+b[1]);scheduleEngineMove()}catch(e){toast("Stockfish: "+e.message)}};
 function startGame(type){show("gameScreen");online=type==="online";flipped=online&&myColor==="b";$("gameBadge").textContent=online?"ONLINE":type==="bot"?"VS BOT":"LOCAL";$("bottomName").textContent=playerName;$("bottomDetail").textContent="Игрок";$("topName").textContent=$("topName").textContent|| (type==="local"?"Второй игрок":"Соперник");$("roomPanel").classList.toggle("hidden",!online);$("gameTitle").textContent=type==="bot"?"Матч против бота":type==="online"?"Онлайн-комната":"Локальная партия";applyTheme();render();if(engineMode==="bot"||engineMode==="fuz"){loadEngine().then(()=>{if((mode==="bot"&&engineMode==="fuz"&&game.turn()==="w")||(mode==="online"&&engineMode==="fuz"&&game.turn()===myColor))scheduleEngineMove()}).catch(()=>{})}}
 function applyTheme(){document.body.dataset.board=boardTheme;document.body.dataset.style=pieceStyle}
