@@ -247,3 +247,16 @@ body[data-style="glass"] .piece{opacity:.58!important;filter:drop-shadow(0 0 9px
 .bot-face.has-portrait i{z-index:2!important;position:absolute!important;bottom:3px!important;left:50%!important;transform:translateX(-50%)!important;background:#101510dd!important;color:#e6dfc9!important;padding:2px 5px!important;border-radius:4px!important}
 .dialogue-avatar{position:relative;overflow:hidden}
 .dialogue-avatar .portrait-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 22%!important;border-radius:inherit!important;z-index:1!important}
+
+
+/* Portrait cleanup: visually remove the pale paper background and frame */
+.bot-face.has-portrait{
+  background-color:#263029!important;
+  background-blend-mode:multiply!important;
+  background-repeat:no-repeat!important;
+  border:0!important;
+  border-radius:8px!important;
+  box-shadow:none!important;
+  filter:saturate(1.08) contrast(1.06)!important;
+}
+.bot-face.has-portrait:before,.bot-face.has-portrait:after{display:none!important;content:none!important}
