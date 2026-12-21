@@ -81,13 +81,16 @@ function applyBotPortrait(face,id){
  const slot=portraitSlots[id];
  if(Number.isInteger(slot)){
   const col=slot%6,row=Math.floor(slot/6);
-  face.style.setProperty("background-image",'url("/portraits-user-atlas.webp?v=1.3.19")',"important");
+  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.21")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
   face.style.setProperty("background-size","600% 500%","important");
   face.style.setProperty("background-position",((col/5)*100)+"% "+((row/4)*100)+"%","important");
+  face.style.setProperty("background-color","transparent","important");
+  face.style.setProperty("background-blend-mode","normal","important");
+  face.style.setProperty("filter","none","important");
   face.classList.add("has-portrait");
   face.classList.remove("portrait-fallback");
-  face.title="Твой портрет: "+name;
+  face.title="Твой прозрачный портрет: "+name;
   return;
  }
  face.style.setProperty("background-image","none","important");
