@@ -145,20 +145,20 @@ let tournamentState=null,tournamentActiveMatch=null;
 $("tournamentOpen").onclick=()=>show("tournamentScreen");
 $("createTournament").onclick=()=>{
  const total=Math.max(2,Math.min(16,Number($("tournamentTotal").value)||8));
- const botCount=Math.max(1,Math.min(total-1,Number($("tournamentBots").value)||total-1));
+ const rawBotCount=Number($("tournamentBots").value);const botCount=Math.max(0,Math.min(total-1,Number.isFinite(rawBotCount)?rawBotCount:total-1));
  $("tournamentTotal").value=total;$("tournamentBots").value=botCount;
  const entrants=[{name:playerName||"Ты",elo:1000,bot:false,id:"human"}];
  const pool=[...bots].sort((a,b)=>Number(b[2])-Number(a[2]));
  for(let i=0;i<botCount;i++){const b=pool[i%pool.length];entrants.push({name:b[1],elo:Number(b[2]),bot:true,id:b[0]})}
  while(entrants.length<total){const n=entrants.length;entrants.push({name:"Гость "+n,elo:1000,bot:true,id:"chico",guest:true})}
  const format=$("tournamentFormat").value;
- tournamentState={format,entrants,rounds:[],results:{},progress:0,total:0,simulating:false,errors:[]};
+ tournamentState={format,entrants,rounds:[],results:{},games:{},progress:0,total:0,simulating:false,errors:[]};
  if(format==="league"){
   const matches=[];for(let i=0;i<entrants.length;i++)for(let j=i+1;j<entrants.length;j++)matches.push({a:i,b:j,id:i+"-"+j});
   tournamentState.matches=matches;tournamentState.total=matches.length;
  }else{
   const first=[];for(let i=0;i<entrants.length;i+=2){if(entrants[i+1])first.push({a:entrants[i],b:entrants[i+1],id:"r0m"+i});else first.push({a:entrants[i],bye:true,id:"r0m"+i})}
-  tournamentState.rounds=[first];tournamentState.currentRound=0;
+  tournamentState.rounds=[first];tournamentState.currentRound=0;tournamentState.total=total-1;
  }
  renderTournament();runTournamentSimulations();
 };
@@ -174,13 +174,17 @@ function simulateTournamentMatch(match){
    if(sim.game_over()||plies>=160){finish(sim.game_over()&&!sim.is_draw()?(sim.turn()==="w"?"b":"a"):"d");return}
    const p=sim.turn()==="w"?match.a:match.b;
    const elo=Math.max(100,Math.min(3200,Number(p.elo)||1000));
-   const engineElo=Math.max(1320,Math.min(3190,elo));
    const skill=Math.max(0,Math.min(20,Math.round((elo-100)/155)));
-   worker.postMessage("setoption name UCI_LimitStrength value true");
-   worker.postMessage("setoption name UCI_Elo value "+engineElo);
-   worker.postMessage("setoption name Skill Level value "+skill);
+   if(elo>=1320){
+    worker.postMessage("setoption name UCI_LimitStrength value true");
+    worker.postMessage("setoption name UCI_Elo value "+Math.min(3190,elo));
+    worker.postMessage("setoption name Skill Level value 20");
+   }else{
+    worker.postMessage("setoption name UCI_LimitStrength value false");
+    worker.postMessage("setoption name Skill Level value "+Math.max(0,Math.min(10,Math.round(elo/132))));
+   }
    worker.postMessage("position fen "+sim.fen());
-   watchdog();worker.postMessage("go depth 4");
+   watchdog();worker.postMessage("go depth "+(elo<900?3:elo<1320?4:5));
   };
   worker.onmessage=e=>{
    const msg=String(e.data);
@@ -189,7 +193,17 @@ function simulateTournamentMatch(match){
    if(msg.startsWith("bestmove")){
     clear();const u=msg.split(" ")[1];
     if(!u||u==="(none)"){finish(sim.game_over()&&!sim.is_draw()?(sim.turn()==="w"?"b":"a"):"d");return}
-    try{sim.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});plies++;setTimeout(next,0)}catch(err){fail(err)}
+    try{
+     const side=sim.turn(),elo=Math.max(100,Math.min(3200,Number((side==="w"?match.a:match.b).elo)||1000));
+     const legalMoves=sim.moves({verbose:true});
+     const blunderChance=elo<1320?Math.max(0.04,Math.min(0.72,(1320-elo)/1800)):0;
+     let move;
+     if(legalMoves.length&&Math.random()<blunderChance)move=legalMoves[Math.floor(Math.random()*legalMoves.length)];
+     else move=sim.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});
+     if(!move)throw Error("Stockfish вернул нелегальный ход");
+     if(move&&typeof move==="object"&&move.from&&move.to&&sim.history().length===plies)sim.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
+     plies++;setTimeout(next,0)
+    }catch(err){fail(err)}
    }
   };
   worker.onerror=()=>fail(Error("Stockfish не загрузился"));
@@ -201,7 +215,7 @@ async function runTournamentSimulations(){
  try{
   if(t.format==="league"){
    for(const m of t.matches){
-    if(t.results[m.id]||m.a===0||m.b===0)continue;
+    if(t.results[m.id]||!t.entrants[m.a].bot||!t.entrants[m.b].bot)continue;
     t.activeMatch=m;renderTournament();
     const out=await simulateTournamentMatch({a:t.entrants[m.a],b:t.entrants[m.b]});
     t.results[m.id]=out.result;t.games=t.games||{};t.games[m.id]=out;t.progress++;t.activeMatch=null;renderTournament();
@@ -269,7 +283,9 @@ function renderTournament(){
   body=t.rounds.map((round,ri)=>'<h3>'+(ri===t.currentRound?"Текущий раунд · ":"Раунд ")+(ri+1)+'</h3>'+round.map(m=>{if(m.bye)return'<div class="tournament-match"><b>'+m.a.name+'</b><span>Проход без игры</span></div>';const a=m.a,b=m.b;return'<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b,ri===t.currentRound&&(!a.bot||!b.bot))+replay(m)+'</div>'}).join("")).join("");
   if(t.champion)body+='<h3>Чемпион: '+t.champion.name+'</h3>';
  }
- box.innerHTML='<div class="tournament-progress">Реальные партии Stockfish · '+t.progress+' матчей завершено'+(t.simulating?' · симуляция идёт':'')+'</div>'+body+(t.errors?.length?'<p class="tournament-error">'+t.errors.map(x=>String(x)).join(" · ")+'</p>':"");
+ const done=Object.keys(t.results).length;
+ box.innerHTML='<div class="tournament-progress">Партии Stockfish · '+done+' / '+t.total+' завершено'+(t.simulating?' · симуляция идёт':'')+'</div>'+body+(t.errors?.length?'<p class="tournament-error">'+t.errors.map(x=>String(x)).join(" · ")+'</p><button class="outline-btn" id="retryTournamentSim">Повторить симуляцию</button>':"");
+ const retry=$("retryTournamentSim");if(retry)retry.onclick=()=>{t.errors=[];runTournamentSimulations()};
  box.querySelectorAll("[data-play-match]").forEach(el=>el.onclick=()=>playTournamentMatch(el.dataset.playMatch));
 }
 function advanceKnockout(){
