@@ -164,31 +164,36 @@ $("createTournament").onclick=()=>{
 };
 function simulateTournamentMatch(match){
  return new Promise((resolve,reject)=>{
-  let worker,settled=false,plies=0,sim;
+  let worker,settled=false,plies=0,sim,timer=null;
   try{worker=new Worker("/engine/stockfish-19-lite-single.js");sim=new Chess()}catch(e){reject(e);return}
-  const finish=result=>{if(settled)return;settled=true;worker.terminate();resolve({result,plies,pgn:sim.pgn()})};
-  const fail=e=>{if(settled)return;settled=true;worker.terminate();reject(e instanceof Error?e:Error("Ошибка Stockfish"))};
+  const clear=()=>{if(timer){clearTimeout(timer);timer=null}};
+  const finish=result=>{if(settled)return;settled=true;clear();worker.terminate();resolve({result,plies,pgn:sim.pgn()})};
+  const fail=e=>{if(settled)return;settled=true;clear();worker.terminate();reject(e instanceof Error?e:Error("Ошибка Stockfish"))};
+  const watchdog=()=>{clear();timer=setTimeout(()=>fail(Error("Stockfish не ответил за 20 секунд")),20000)};
   const next=()=>{
-   if(sim.game_over()||plies>=120){finish(sim.game_over()&&!sim.is_draw()?(sim.turn()==="w"?"b":"a"):"d");return}
-   const p=sim.turn()==="w"?match.a:match.b,elo=Math.max(100,Math.min(3190,Number(p.elo)||1000));
+   if(sim.game_over()||plies>=160){finish(sim.game_over()&&!sim.is_draw()?(sim.turn()==="w"?"b":"a"):"d");return}
+   const p=sim.turn()==="w"?match.a:match.b;
+   const elo=Math.max(100,Math.min(3200,Number(p.elo)||1000));
+   const engineElo=Math.max(1320,Math.min(3190,elo));
+   const skill=Math.max(0,Math.min(20,Math.round((elo-100)/155)));
    worker.postMessage("setoption name UCI_LimitStrength value true");
-   worker.postMessage("setoption name UCI_Elo value "+elo);
-   worker.postMessage("setoption name Skill Level value "+Math.max(0,Math.min(20,Math.round(elo/160))));
+   worker.postMessage("setoption name UCI_Elo value "+engineElo);
+   worker.postMessage("setoption name Skill Level value "+skill);
    worker.postMessage("position fen "+sim.fen());
-   worker.postMessage("go depth 4");
+   watchdog();worker.postMessage("go depth 4");
   };
   worker.onmessage=e=>{
    const msg=String(e.data);
-   if(msg==="uciok"){worker.postMessage("isready");return}
-   if(msg==="readyok"){next();return}
+   if(msg==="uciok"){worker.postMessage("setoption name Threads value 1");worker.postMessage("setoption name Hash value 64");worker.postMessage("isready");watchdog();return}
+   if(msg==="readyok"){clear();next();return}
    if(msg.startsWith("bestmove")){
-    const u=msg.split(" ")[1];
+    clear();const u=msg.split(" ")[1];
     if(!u||u==="(none)"){finish(sim.game_over()&&!sim.is_draw()?(sim.turn()==="w"?"b":"a"):"d");return}
     try{sim.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});plies++;setTimeout(next,0)}catch(err){fail(err)}
    }
   };
   worker.onerror=()=>fail(Error("Stockfish не загрузился"));
-  worker.postMessage("uci");
+  watchdog();worker.postMessage("uci");
  });
 }
 async function runTournamentSimulations(){
