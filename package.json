@@ -1,1 +1,20 @@
-"{\n  \"name\": \"step-chess\",\n  \"version\": \"1.3.34\",\n  \"private\": true,\n  \"description\": \"STEP CHESS football edition with Stockfish\",\n  \"main\": \"server.js\",\n  \"scripts\": {\n    \"start\": \"node server.js\",\n    \"postinstall\": \"node --check public/app.js && node --check public/portraits.js && node --check public/bot-catalog.js\"\n  },\n  \"engines\": {\n    \"node\": \">=20\"\n  },\n  \"dependencies\": {\n    \"chess.js\": \"^1.4.0\",\n    \"express\": \"^4.21.2\",\n    \"socket.io\": \"^4.8.1\",\n    \"stockfish\": \"^19.0.2\"\n  }\n}\n"
+{
+  "name": "step-chess",
+  "version": "1.3.34",
+  "private": true,
+  "description": "STEP CHESS football edition with Stockfish",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "postinstall": "node --check public/app.js && node --check public/portraits.js && node --check public/bot-catalog.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "stockfish": "^19.0.2"
+  }
+}
