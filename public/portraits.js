@@ -2,7 +2,7 @@
 var portraitCache = window.portraitCache = window.portraitCache || Object.create(null);
 (()=>{
 const specs={
-parrot:["#5c9d69","#d9b46e","feathers","beak"],mellstroy:["#9a745e","#25201f","fade","beard"],
+parrot:["#5c9d69","#d9b46e","feathers","beak"],
 doom:["#60717d","#26313b","metal","mask"],lucifer:["#6c4b70","#1c1925","slick","goatee"],
 chico:["#a77d69","#292a2d","wave","clean"],barret:["#9b765b","#302923","crop","beard"],light:["#d2ad8c","#34251f","part","clean"],l:["#e0c2a3","#1e1a19","messy","clean"],jason:["#b9a18a","#5c5b55","bald","mask"],ryuk:["#d0b092","#171516","slick","clean"],joker:["#d6c1a2","#4c8d53","slick","clean"],sherlock:["#d0ae91","#6c513d","comb","clean"],vader:["#a8a7a3","#16191e","metal","mask"],light:["#d2ad8c","#34251f","part","clean"],l:["#e0c2a3","#1e1a19","messy","clean"],jason:["#b9a18a","#5c5b55","bald","mask"],deathnote:["#d0b092","#171516","slick","clean"],joker:["#d6c1a2","#4c8d53","slick","clean"],sherlock:["#d0ae91","#6c513d","comb","clean"],vader:["#a8a7a3","#16191e","metal","mask"],
 trump:["#b58b63","#d4a54c","comb","clean"],kim:["#a98b73","#252326","crop","clean"],
