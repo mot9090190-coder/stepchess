@@ -133,7 +133,7 @@ function analyzeGame(){
  w.postMessage("uci")
 }
 function setEval(v){v=Math.max(-10,Math.min(10,v));$("evalFill").style.height=(50+v*4.5)+"%";$("evaluation").textContent=(v>0?"+":"")+v.toFixed(1);$("evalLabel").textContent=Math.abs(v)<.2?"Позиция равная":v>0?"Преимущество белых":"Преимущество чёрных";$("evalBar").style.width=(50+v*4.5)+"%"}
-$("flipBtn").onclick=()=>{flipped=!flipped;render()};$("undoBtn").onclick=()=>{if(online)return toast("В онлайн-партии отмена отключена");game.undo();if(mode==="bot")game.undo();lastMove=null;render()};$("resetBtn").onclick=()=>{if(online)return toast("Выйди из комнаты для новой партии");game.reset();lastMove=null;render();setEval(0)};$("leaveGame").onclick=()=>{if(online&&roomCode)socket.emit("room:leave",{code:roomCode});online=false;roomCode="";back()};
+$("flipBtn").onclick=()=>{flipped=!flipped;render()};$("undoBtn").onclick=()=>{if(online)return toast("В онлайн-партии отмена отключена");game.undo();if(mode==="bot")game.undo();lastMove=null;render()};$("resetBtn").onclick=()=>{if(online)return toast("Выйди из комнаты для новой партии");game.reset();lastMove=null;render();setEval(0)};$("leaveGame").onclick=()=>{if(tournamentActiveMatch&&!tournamentActiveMatch.completed)return toast("Заверши турнирную партию, чтобы вернуться к сетке");if(online&&roomCode)socket.emit("room:leave",{code:roomCode});online=false;roomCode="";if(tournamentReturn){tournamentReturn=false;show("tournamentScreen");renderTournament();runTournamentSimulations()}else back()};
 $("analysisBtn").onclick=analyzeGame;
 $("thinkMax").oninput=e=>{thinkMax=Number(e.target.value);localStorage.setItem("sc-think-max",String(thinkMax));$("thinkValue").textContent=thinkMax+" сек."};
 function syncThinkPanel(){const p=$("thinkPanel");if(p)p.classList.toggle("hidden",!(fuzEnabled&&(mode==="online"||mode==="bot")) );}
@@ -141,8 +141,8 @@ $("activateFuz").onclick=async()=>{try{$("promoStatus").textContent="Прове�
 $("copyRoom").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast("Код скопирован")}catch(e){toast("Код комнаты: "+roomCode)}};
 socket.on("connect",()=>$("connection").textContent="ONLINE");socket.on("disconnect",()=>$("connection").textContent="OFFLINE");socket.on("room:joined",d=>{roomCode=d.code;myColor=d.color;playerProfiles[myColor]=getProfile();online=true;mode="online";if(d.fen)game.load(d.fen);$("roomCode").textContent=roomCode;$("roomPlayers").textContent="Ты подключён · "+(myColor==="w"?"белые":"чёрные");$("topName").textContent="Друг";startGame("online");socket.emit("profile:update",{code:roomCode,profile:getProfile()})});socket.on("room:error",m=>toast(m));socket.on("room:players",d=>$("roomPlayers").textContent="Игроки: "+d.players.map(x=>x.name||x).join(" · "));socket.on("room:profiles",d=>{(d.profiles||[]).forEach(x=>{playerProfiles[x.color]=x.profile||{}});render()});socket.on("game:state",d=>{if(d.fen){game.load(d.fen);lastMove=null;render();if(online&&engineMode==="fuz"&&game.turn()===myColor)scheduleEngineMove()}});socket.on("profile:update",d=>{if(d.profile&&d.color){const color=d.color==="w"?d.profile.color:null;if(color)$("topToken").style.color=color}});socket.on("room:profile",d=>{if(d.profile&&d.color){$("topToken").style.color=d.profile.color==="gold"?"#e8bd57":d.profile.color==="ruby"?"#d45b67":d.profile.color==="blue"?"#65a8e5":d.profile.color==="emerald"?"#62bd91":"#f3eee0"}});
 
-let tournamentState=null,tournamentActiveMatch=null;
-$("tournamentOpen").onclick=()=>show("tournamentScreen");
+let tournamentState=null,tournamentActiveMatch=null,tournamentReturn=false;
+$("tournamentOpen").onclick=()=>{show("tournamentScreen");if(tournamentState){renderTournament();runTournamentSimulations()}};
 $("createTournament").onclick=()=>{
  const total=Math.max(2,Math.min(16,Number($("tournamentTotal").value)||8));
  const rawBotCount=Number($("tournamentBots").value);const botCount=Math.max(0,Math.min(total-1,Number.isFinite(rawBotCount)?rawBotCount:total-1));
@@ -251,7 +251,7 @@ function playTournamentMatch(matchId){
  const humanIsA=!a.bot,opponent=humanIsA?b:a;
  if(!opponent)return;
  const chosen=bots.find(x=>x[0]===opponent.id)||bots.find(x=>x[0]==="chico");
- tournamentActiveMatch={matchId,format:t.format,match,humanIsA,completed:false};
+ tournamentActiveMatch={matchId,format:t.format,match,humanIsA,completed:false};tournamentReturn=true;
  selectedBot=chosen[0];mode="bot";online=false;engineMode="bot";fuzEnabled=false;botDepth=Math.max(4,Math.min(9,chosen[4]||6));
  game.reset();lastMove=null;selected=null;legal=[];moveTags=[];playerProfiles={w:getProfile(),b:{color:"ivory"}};
  $("topName").textContent=opponent.name;$("topDetail").textContent=opponent.elo+" ELO · турнирный матч";
@@ -289,7 +289,7 @@ function renderTournament(){
   body=t.rounds.map((round,ri)=>'<h3>'+(ri===t.currentRound?"Текущий раунд · ":"Раунд ")+(ri+1)+'</h3>'+round.map(m=>{if(m.bye)return'<div class="tournament-match"><b>'+m.a.name+'</b><span>Проход без игры</span></div>';const a=m.a,b=m.b;return'<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b,ri===t.currentRound&&(!a.bot||!b.bot))+replay(m)+'</div>'}).join("")).join("");
   if(t.champion)body+='<h3>Чемпион: '+t.champion.name+'</h3>';
  }
- const done=Object.values(t.results).filter(v=>v==="a"||v==="b"||v==="d").length;
+ const done=Object.values(t.results).filter(v=>v==="a"||v==="b"||(t.format==="league"&&v==="d")).length;
  box.innerHTML='<div class="tournament-progress">Партии Stockfish · '+done+' / '+t.total+' завершено'+(t.simulating?' · симуляция идёт':'')+'</div>'+body+(t.errors?.length?'<p class="tournament-error">'+t.errors.map(x=>String(x)).join(" · ")+'</p><button class="outline-btn" id="retryTournamentSim">Повторить симуляцию</button>':"");
  const retry=$("retryTournamentSim");if(retry)retry.onclick=()=>{t.errors=[];runTournamentSimulations()};
  box.querySelectorAll("[data-play-match]").forEach(el=>el.onclick=()=>playTournamentMatch(el.dataset.playMatch));
