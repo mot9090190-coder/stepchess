@@ -85,7 +85,7 @@ function applyBotPortrait(face,id){
   face.classList.add("generated");
  }else if(Number.isInteger(slot)){
   const col=slot%6,row=Math.floor(slot/6);
-  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.31")',"important");
+  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.36")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
   face.style.setProperty("background-size","600% 600%","important");
   face.style.setProperty("background-position",((col/5)*100)+"% "+((row/5)*100)+"%","important");
@@ -198,10 +198,9 @@ function simulateTournamentMatch(match){
      const legalMoves=sim.moves({verbose:true});
      const blunderChance=elo<1320?Math.max(0.04,Math.min(0.72,(1320-elo)/1800)):0;
      let move;
-     if(legalMoves.length&&Math.random()<blunderChance)move=legalMoves[Math.floor(Math.random()*legalMoves.length)];
+     if(legalMoves.length&&Math.random()<blunderChance)move=sim.move(legalMoves[Math.floor(Math.random()*legalMoves.length)]);
      else move=sim.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});
      if(!move)throw Error("Stockfish вернул нелегальный ход");
-     if(move&&typeof move==="object"&&move.from&&move.to&&sim.history().length===plies)sim.move({from:move.from,to:move.to,promotion:move.promotion||"q"});
      plies++;setTimeout(next,0)
     }catch(err){fail(err)}
    }
@@ -227,11 +226,17 @@ async function runTournamentSimulations(){
     for(const m of round){
      if(m.bye||t.results[m.id]||!m.a.bot||!m.b.bot)continue;
      t.activeMatch=m;renderTournament();
-     const out=await simulateTournamentMatch(m);
-     t.results[m.id]=out.result==="d"?(Math.random()<.5?"a":"b"):out.result;
-     t.games=t.games||{};t.games[m.id]=out;t.progress++;t.activeMatch=null;renderTournament();
+     let out=await simulateTournamentMatch(m),winner=out.result,tiebreaks=[];
+     for(let n=0;winner==="d"&&n<3;n++){
+      const swapped=n%2===0,extra=await simulateTournamentMatch(swapped?{a:m.b,b:m.a}:{a:m.a,b:m.b});
+      tiebreaks.push(extra);
+      if(extra.result!=="d")winner=swapped?(extra.result==="a"?"b":"a"):extra.result;
+     }
+     if(winner==="d")winner=Number(m.a.elo)>=Number(m.b.elo)?"a":"b";
+     t.results[m.id]=winner;
+     t.games=t.games||{};t.games[m.id]={...out,tiebreaks};t.progress++;t.activeMatch=null;renderTournament();
     }
-    if(round.some(m=>!m.bye&&!t.results[m.id]))break;
+    if(round.some(m=>!m.bye&&(!t.results[m.id]||t.results[m.id]==="d")))break;
     const old=t.currentRound;advanceKnockout();if(t.champion||t.currentRound===old)break;
    }
   }
@@ -263,15 +268,16 @@ function finishTournamentPlayerMatch(){
  if(!active.humanIsA)score=score==="a"?"b":score==="b"?"a":"d";
  const t=tournamentState;
  if(active.format==="league")t.results[active.matchId]=score;
- else{t.results[active.matchId]=score==="d"?(Math.random()<.5?"a":"b"):score;advanceKnockout()}
+ else if(score==="d")t.results[active.matchId]="d";
+ else{t.results[active.matchId]=score;advanceKnockout()}
  t.games=t.games||{};t.games[active.matchId]={pgn:game.pgn(),plies:game.history().length};
  t.progress++;tournamentActiveMatch=null;renderTournament();runTournamentSimulations();
 }
 function renderTournament(){
  const box=$("tournamentResults");box.classList.remove("hidden");const t=tournamentState;if(!t)return;
- const status=m=>{const v=t.results[m.id];if(!v)return(t.activeMatch?.id===m.id?"Симулируется…":"Ожидает");return v==="d"?"½–½":v==="a"?"1–0":"0–1"};
+ const status=m=>{const v=t.results[m.id];if(!v)return(t.activeMatch?.id===m.id?"Симулируется…":"Ожидает");return v==="d"?(t.format==="knockout"?"½–½ · переигровка":"½–½"):v==="a"?"1–0":"0–1"};
  const replay=m=>{const out=t.games?.[m.id];if(!out?.pgn)return"";const sans=out.pgn.replace(/\[[^\]]*\]/g,"").replace(/\s+/g," ").trim();return'<details class="tournament-replay"><summary>Запись партии · '+(out.plies||"")+" полуходов</summary><pre>"+sans+"</pre></details>"};
- const playButton=(m,a,b,enabled)=>!t.results[m.id]&&!t.activeMatch&&enabled?'<button class="tournament-play" data-play-match="'+m.id+'">Играть партию</button>':"";
+ const playButton=(m,a,b,enabled)=>(!t.results[m.id]||(t.format==="knockout"&&t.results[m.id]==="d"))&&!t.activeMatch&&enabled?'<button class="tournament-play" data-play-match="'+m.id+'">'+(t.results[m.id]==="d"?"Переиграть":"Играть партию")+'</button>':"";
  let body="";
  if(t.format==="league"){
   const stats=t.entrants.map(p=>({name:p.name,pts:0,w:0,d:0,l:0,played:0}));
@@ -283,14 +289,14 @@ function renderTournament(){
   body=t.rounds.map((round,ri)=>'<h3>'+(ri===t.currentRound?"Текущий раунд · ":"Раунд ")+(ri+1)+'</h3>'+round.map(m=>{if(m.bye)return'<div class="tournament-match"><b>'+m.a.name+'</b><span>Проход без игры</span></div>';const a=m.a,b=m.b;return'<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b,ri===t.currentRound&&(!a.bot||!b.bot))+replay(m)+'</div>'}).join("")).join("");
   if(t.champion)body+='<h3>Чемпион: '+t.champion.name+'</h3>';
  }
- const done=Object.keys(t.results).length;
+ const done=Object.values(t.results).filter(v=>v==="a"||v==="b"||v==="d").length;
  box.innerHTML='<div class="tournament-progress">Партии Stockfish · '+done+' / '+t.total+' завершено'+(t.simulating?' · симуляция идёт':'')+'</div>'+body+(t.errors?.length?'<p class="tournament-error">'+t.errors.map(x=>String(x)).join(" · ")+'</p><button class="outline-btn" id="retryTournamentSim">Повторить симуляцию</button>':"");
  const retry=$("retryTournamentSim");if(retry)retry.onclick=()=>{t.errors=[];runTournamentSimulations()};
  box.querySelectorAll("[data-play-match]").forEach(el=>el.onclick=()=>playTournamentMatch(el.dataset.playMatch));
 }
 function advanceKnockout(){
  const t=tournamentState,round=t.rounds[t.currentRound];if(!round)return;
- if(round.some(m=>!m.bye&&!t.results[m.id]))return;
+ if(round.some(m=>!m.bye&&(!t.results[m.id]||t.results[m.id]==="d")))return;
  const winners=[];round.forEach(m=>{if(m.bye){winners.push(m.a);return}const v=t.results[m.id];winners.push(v==="a"?m.a:m.b)});
  if(winners.length===1){t.champion=winners[0];return}
  const next=[];for(let i=0;i<winners.length;i+=2){if(winners[i+1])next.push({a:winners[i],b:winners[i+1],id:"r"+(t.currentRound+1)+"m"+i});else next.push({a:winners[i],bye:true,id:"r"+(t.currentRound+1)+"m"+i})}
