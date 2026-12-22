@@ -154,8 +154,22 @@ $("createTournament").onclick=()=>{
  const format=$("tournamentFormat").value;
  tournamentState={format,entrants,rounds:[],results:{},games:{},progress:0,total:0,simulating:false,errors:[]};
  if(format==="league"){
-  const matches=[];for(let i=0;i<entrants.length;i++)for(let j=i+1;j<entrants.length;j++)matches.push({a:i,b:j,id:i+"-"+j});
-  tournamentState.matches=matches;tournamentState.total=matches.length;
+  const order=entrants.map((_,i)=>i);if(order.length%2)order.push(-1);
+  const leagueRounds=[],n=order.length;
+  for(let r=0;r<n-1;r++){
+   const round=[];
+   for(let k=0;k<n/2;k++){
+    const x=order[k],y=order[n-1-k];
+    if(x===-1||y===-1){round.push({bye:true,a:x===-1?y:x,id:"tour"+r+"bye"+k});continue}
+    const white=x===0?x:y===0?y:((r+k)%2===0?x:y);
+    round.push({a:x,b:y,white,id:"tour"+r+"m"+k,tour:r});
+   }
+   leagueRounds.push(round);
+   order.splice(1,0,order.pop());
+  }
+  tournamentState.leagueRounds=leagueRounds;
+  tournamentState.matches=leagueRounds.flat().filter(m=>!m.bye);
+  tournamentState.total=tournamentState.matches.length;
  }else{
   const first=[];for(let i=0;i<entrants.length;i+=2){if(entrants[i+1])first.push({a:entrants[i],b:entrants[i+1],id:"r0m"+i});else first.push({a:entrants[i],bye:true,id:"r0m"+i})}
   tournamentState.rounds=[first];tournamentState.currentRound=0;tournamentState.total=total-1;
@@ -213,11 +227,19 @@ async function runTournamentSimulations(){
  const t=tournamentState;if(!t||t.simulating)return;t.simulating=true;
  try{
   if(t.format==="league"){
-   for(const m of t.matches){
-    if(t.results[m.id]||!t.entrants[m.a].bot||!t.entrants[m.b].bot)continue;
-    t.activeMatch=m;renderTournament();
-    const out=await simulateTournamentMatch({a:t.entrants[m.a],b:t.entrants[m.b]});
-    t.results[m.id]=out.result;t.games=t.games||{};t.games[m.id]=out;t.progress++;t.activeMatch=null;renderTournament();
+   for(let ri=0;ri<t.leagueRounds.length;ri++){
+    const round=t.leagueRounds[ri];t.currentTour=ri;
+    for(const m of round){
+     if(m.bye||t.results[m.id])continue;
+     const a=t.entrants[m.a],b=t.entrants[m.b];
+     if(!a.bot||!b.bot)continue;
+     const white=m.white??m.a,black=white===m.a?m.b:m.a;
+     t.activeMatch=m;renderTournament();
+     const out=await simulateTournamentMatch({a:t.entrants[white],b:t.entrants[black]});
+     const result=white===m.a?out.result:out.result==="a"?"b":out.result==="b"?"a":"d";
+     t.results[m.id]=result;t.games=t.games||{};t.games[m.id]={...out,white:t.entrants[white].name,black:t.entrants[black].name};t.progress++;t.activeMatch=null;renderTournament();
+    }
+    if(round.some(m=>!m.bye&&!t.results[m.id]))break;
    }
   }else{
    let guard=0;
@@ -283,8 +305,8 @@ function renderTournament(){
   const stats=t.entrants.map(p=>({name:p.name,pts:0,w:0,d:0,l:0,played:0}));
   t.matches.forEach(m=>{const v=t.results[m.id];if(!v)return;stats[m.a].played++;stats[m.b].played++;if(v==="a"){stats[m.a].pts+=3;stats[m.a].w++;stats[m.b].l++}else if(v==="d"){stats[m.a].pts++;stats[m.b].pts++;stats[m.a].d++;stats[m.b].d++}else{stats[m.b].pts+=3;stats[m.b].w++;stats[m.a].l++}});
   stats.sort((a,b)=>b.pts-a.pts||b.w-a.w||b.played-a.played);
-  const rows=t.matches.map(m=>{const a=t.entrants[m.a],b=t.entrants[m.b];return'<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b,!a.bot||!b.bot)+replay(m)+'</div>'}).join("");
-  body='<h3>Турнирная таблица</h3><table class="analysis-table"><thead><tr><th>Участник</th><th>О</th><th>В</th><th>Н</th><th>П</th></tr></thead><tbody>'+stats.map(p=>'<tr><td>'+p.name+'</td><td>'+p.pts+'</td><td>'+p.w+'</td><td>'+p.d+'</td><td>'+p.l+'</td></tr>').join("")+'</tbody></table><h3>Матчи лиги</h3>'+rows;
+  const rows=t.leagueRounds.map((round,ri)=>'<h3 class="tournament-tour">'+(ri===t.currentTour?"Текущий тур · ":"Тур ")+(ri+1)+'</h3>'+round.map(m=>{if(m.bye)return'<div class="tournament-match"><span>'+t.entrants[m.a].name+'</span><strong>Выходной тур</strong></div>';const a=t.entrants[m.a],b=t.entrants[m.b];return'<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b,!a.bot||!b.bot)+replay(m)+'</div>'}).join("")).join("");
+  body='<h3>Турнирная таблица</h3><table class="analysis-table"><thead><tr><th>Участник</th><th>О</th><th>В</th><th>Н</th><th>П</th></tr></thead><tbody>'+stats.map(p=>'<tr><td>'+p.name+'</td><td>'+p.pts+'</td><td>'+p.w+'</td><td>'+p.d+'</td><td>'+p.l+'</td></tr>').join("")+'</tbody></table><h3>Расписание туров</h3>'+rows;
  }else{
   body=t.rounds.map((round,ri)=>'<h3>'+(ri===t.currentRound?"Текущий раунд · ":"Раунд ")+(ri+1)+'</h3>'+round.map(m=>{if(m.bye)return'<div class="tournament-match"><b>'+m.a.name+'</b><span>Проход без игры</span></div>';const a=m.a,b=m.b;return'<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b,ri===t.currentRound&&(!a.bot||!b.bot))+replay(m)+'</div>'}).join("")).join("");
   if(t.champion)body+='<h3>Чемпион: '+t.champion.name+'</h3>';
