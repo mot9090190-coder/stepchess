@@ -74,29 +74,31 @@ function updatePiecePreview(){const p=$("pieceStylePreview");if(p){p.dataset.sty
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{pieceColor=b.dataset.color;localStorage.setItem("sc-color",pieceColor);loadProfileUI();applyTheme();render()});document.querySelectorAll(".board-theme").forEach(b=>b.onclick=()=>{boardTheme=b.dataset.board;localStorage.setItem("sc-board",boardTheme);loadProfileUI();applyTheme();render()});$("pieceStyle").onchange=()=>{pieceStyle=$("pieceStyle").value;localStorage.setItem("sc-style",pieceStyle);applyTheme();updatePiecePreview();render()};$("saveProfile").onclick=()=>{playerName=$("profileName").value.trim()||"Игрок";pieceStyle=$("pieceStyle").value;applyTheme();updatePiecePreview();render();["sc-name","sc-color","sc-board","sc-style"].forEach((k,i)=>localStorage.setItem(k,[playerName,pieceColor,boardTheme,pieceStyle][i]));toast("Профиль сохранён");if(online&&roomCode)socket.emit("profile:update",{code:roomCode,profile:getProfile()});back()};
 function applyBotPortrait(face,id){
  const name=bots.find(x=>x[0]===id)?.[1]||id;
- const initials=name.split(" ").map(x=>x[0]).slice(0,2).join("");
- const portraitSlots={parrot:0,doom:2,lucifer:3,chico:4,barret:5,trump:6,kim:7,kardashian:8,kai:9,ishowspeed:10,messi:11,ronaldo:12,batman:13,superman:14,robin:15,gojo:16,capablanca:17,tal:18,polgar:19,fischer:20,anand:21,kasparov:22,nakamura:23,caruana:24,carlsen:25,jane:26,pep:27,l:28};
+ const portraitSlots={parrot:0,doom:1,lucifer:2,chico:3,barret:4,trump:5,kim:6,kardashian:7,kai:8,ishowspeed:9,messi:10,ronaldo:11,batman:12,superman:13,robin:14,gojo:15,capablanca:16,tal:17,polgar:18,fischer:19,anand:20,kasparov:21,nakamura:22,caruana:23,jane:24,carlsen:25,pep:26,stark:27,light:28,l:29,jason:30,ryuk:31,joker:32,sherlock:33,vader:34,professorx:35};
  face.querySelector(".portrait-image")?.remove();face.querySelector("b")?.remove();
  const slot=portraitSlots[id];
- if(Number.isInteger(slot)){
-  const col=slot%6,row=Math.floor(slot/6),hiRes=slot>=24;
-  const src=hiRes?"/portraits-row-4.webp?v=1.3.25":"/portraits-transparent.webp?v=1.3.25";
-  face.style.setProperty("background-image",'url("'+src+'")',"important");
+ if(id==="light"&&typeof window.stepPortrait==="function"){
+  face.style.setProperty("background-image",'url("'+window.stepPortrait(id)+'")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size",hiRes?"600% 100%":"600% 500%","important");
-  face.style.setProperty("background-position",((col/5)*100)+"% "+(hiRes?"0%":((row/4)*100)+"%"),"important");
+  face.style.setProperty("background-size","cover","important");
+  face.style.setProperty("background-position","center","important");
+  face.classList.add("generated");
+ }else if(Number.isInteger(slot)){
+  const col=slot%6,row=Math.floor(slot/6);
+  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.30")',"important");
+  face.style.setProperty("background-repeat","no-repeat","important");
+  face.style.setProperty("background-size","600% 600%","important");
+  face.style.setProperty("background-position",((col/5)*100)+"% "+((row/5)*100)+"%","important");
+  face.classList.remove("generated");
  }else if(typeof window.stepPortrait==="function"){
   face.style.setProperty("background-image",'url("'+window.stepPortrait(id)+'")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
   face.style.setProperty("background-size","cover","important");
   face.style.setProperty("background-position","center","important");
- }else{
-  face.textContent=initials;face.classList.add("portrait-fallback");
- }
- face.style.setProperty("background-color","transparent","important");
- face.style.setProperty("filter","none","important");
- face.classList.add("has-portrait");face.classList.toggle("light",id==="light");face.classList.toggle("generated",!Number.isInteger(slot));
- face.classList.remove("portrait-fallback");face.title="Портрет: "+name;
+  face.classList.add("generated");
+ }else{face.textContent=name.slice(0,2);face.classList.add("portrait-fallback")}
+ face.style.setProperty("background-color","transparent","important");face.style.setProperty("filter","none","important");
+ face.classList.add("has-portrait");face.classList.toggle("light",id==="light");face.classList.remove("portrait-fallback");face.title="Портрет: "+name;
 }function loadBotPortrait(id,face){applyBotPortrait(face,id);}
 function renderBots(){$("botList").innerHTML="";bots.forEach((b,i)=>{const el=document.createElement("button");el.className="bot-option"+(selectedBot===b[0]?" selected":"");el.innerHTML='<span class="bot-face '+b[0]+'"><b>'+b[1].split(" ").map(x=>x[0]).join("").slice(0,2)+'</b><i>'+String(i+1).padStart(2,"0")+'</i></span><span class="bot-copy"><b>'+b[1]+'</b><small class="bot-meta"><span>OPPONENT PROFILE</span><span>COMPUTER PLAYER</span></small></span><strong>~'+b[2]+'<small>ELO</small></strong><span class="bot-select-mark">↗</span>';el.onclick=()=>{selectedBot=b[0];botDepth=b[4];renderBots()};$("botList").append(el);loadBotPortrait(b[0],el.querySelector(".bot-face"))})}$("startBot").onclick=async()=>{const b=bots.find(x=>x[0]===selectedBot);mode="bot";online=false;engineMode=fuzEnabled?"fuz":"bot";botDepth=b[4];game.reset();playerProfiles={w:getProfile(),b:{color:"ivory"}};$("topName").textContent=b[1];$("topDetail").textContent=b[2]+" ELO · "+b[5]+" · "+b[6];lastBotSpeechResult="";botSpeechIndex=0;botSay("greeting");$("topToken").textContent="♟";$("dialogueAvatar").style.backgroundImage="";$("dialogueAvatar").textContent=b[1].split(" ").map(x=>x[0]).join("").slice(0,2);applyBotPortrait($("dialogueAvatar"),b[0]);$("dialogueSpeaker").textContent=b[1].toUpperCase();fatalityTriggered=false;startGame("bot");try{await loadEngine();toast(fuzEnabled?"Fuz активен · Stockfish играет за тебя":"Stockfish готов · "+b[1]);scheduleEngineMove()}catch(e){toast("Stockfish: "+e.message)}};
 function startGame(type){show("gameScreen");online=type==="online";flipped=online&&myColor==="b";$("gameBadge").textContent=online?"ONLINE":type==="bot"?"VS BOT":"LOCAL";$("bottomName").textContent=playerName;$("bottomDetail").textContent="Игрок";$("topName").textContent=$("topName").textContent|| (type==="local"?"Второй игрок":"Соперник");$("roomPanel").classList.toggle("hidden",!online);$("gameTitle").textContent=type==="bot"?"Матч против бота":type==="online"?"Онлайн-комната":"Локальная партия";applyTheme();render();if(engineMode==="bot"||engineMode==="fuz"){loadEngine().then(()=>{if((mode==="bot"&&engineMode==="fuz"&&game.turn()==="w")||(mode==="online"&&engineMode==="fuz"&&game.turn()===myColor))scheduleEngineMove()}).catch(()=>{})}}
@@ -153,7 +155,7 @@ $("createTournament").onclick=()=>{
  tournamentState={format,entrants,rounds:[],results:{},progress:0,total:0,simulating:false,errors:[]};
  if(format==="league"){
   const matches=[];for(let i=0;i<entrants.length;i++)for(let j=i+1;j<entrants.length;j++)matches.push({a:i,b:j,id:i+"-"+j});
-  tournamentState.matches=matches;tournamentState.total=matches.filter(m=>m.a!==0&&m.b!==0).length;
+  tournamentState.matches=matches;tournamentState.total=matches.length;
  }else{
   const first=[];for(let i=0;i<entrants.length;i+=2){if(entrants[i+1])first.push({a:entrants[i],b:entrants[i+1],id:"r0m"+i});else first.push({a:entrants[i],bye:true,id:"r0m"+i})}
   tournamentState.rounds=[first];tournamentState.currentRound=0;
@@ -236,30 +238,33 @@ function playTournamentMatch(matchId){
 function finishTournamentPlayerMatch(){
  const active=tournamentActiveMatch;if(!active||active.completed||!tournamentState)return;
  active.completed=true;
- const playerWon=game.in_checkmate()?game.turn()==="b":false;
+ const playerWon=game.in_checkmate()&&game.turn()==="b";
  const draw=game.is_draw()||(!game.in_checkmate()&&game.game_over());
  let score=draw?"d":playerWon?"a":"b";
  if(!active.humanIsA)score=score==="a"?"b":score==="b"?"a":"d";
  const t=tournamentState;
  if(active.format==="league")t.results[active.matchId]=score;
  else{t.results[active.matchId]=score==="d"?(Math.random()<.5?"a":"b"):score;advanceKnockout()}
- tournamentActiveMatch=null;renderTournament();runTournamentSimulations();
+ t.games=t.games||{};t.games[active.matchId]={pgn:game.pgn(),plies:game.history().length};
+ t.progress++;tournamentActiveMatch=null;renderTournament();runTournamentSimulations();
 }
 function renderTournament(){
  const box=$("tournamentResults");box.classList.remove("hidden");const t=tournamentState;if(!t)return;
- const status=m=>{const v=t.results[m.id];if(!v)return (t.activeMatch?.id===m.id?"Симулируется…":"Ожидает");return v==="d"?"½–½":v==="a"?"1–0":"0–1"};
- const playButton=(m,a,b)=>!t.results[m.id]&&!t.activeMatch&&(!a.bot||!b.bot)?'<button class="tournament-play" data-play-match="'+m.id+'">Играть партию</button>':'';
+ const status=m=>{const v=t.results[m.id];if(!v)return(t.activeMatch?.id===m.id?"Симулируется…":"Ожидает");return v==="d"?"½–½":v==="a"?"1–0":"0–1"};
+ const replay=m=>{const out=t.games?.[m.id];if(!out?.pgn)return"";const sans=out.pgn.replace(/\[[^\]]*\]/g,"").replace(/\s+/g," ").trim();return'<details class="tournament-replay"><summary>Запись партии · '+(out.plies||"")+" полуходов</summary><pre>"+sans+"</pre></details>"};
+ const playButton=(m,a,b,enabled)=>!t.results[m.id]&&!t.activeMatch&&enabled?'<button class="tournament-play" data-play-match="'+m.id+'">Играть партию</button>':"";
+ let body="";
  if(t.format==="league"){
   const stats=t.entrants.map(p=>({name:p.name,pts:0,w:0,d:0,l:0,played:0}));
   t.matches.forEach(m=>{const v=t.results[m.id];if(!v)return;stats[m.a].played++;stats[m.b].played++;if(v==="a"){stats[m.a].pts+=3;stats[m.a].w++;stats[m.b].l++}else if(v==="d"){stats[m.a].pts++;stats[m.b].pts++;stats[m.a].d++;stats[m.b].d++}else{stats[m.b].pts+=3;stats[m.b].w++;stats[m.a].l++}});
-  stats.sort((a,b)=>b.pts-a.pts||b.w-a.w);
-  const rows=t.matches.map(m=>{const a=t.entrants[m.a],b=t.entrants[m.b];return '<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b)+'</div>'}).join("");
-  box.innerHTML='<div class="tournament-progress">Симуляция движком · '+t.progress+'/'+t.total+' матчей'+(t.simulating?' · выполняется':'')+'</div><h3>Турнирная таблица</h3><table class="analysis-table"><thead><tr><th>Участник</th><th>О</th><th>В</th><th>Н</th><th>П</th></tr></thead><tbody>'+stats.map(p=>'<tr><td>'+p.name+'</td><td>'+p.pts+'</td><td>'+p.w+'</td><td>'+p.d+'</td><td>'+p.l+'</td></tr>').join("")+'</tbody></table><h3>Матчи лиги</h3>'+rows;
+  stats.sort((a,b)=>b.pts-a.pts||b.w-a.w||b.played-a.played);
+  const rows=t.matches.map(m=>{const a=t.entrants[m.a],b=t.entrants[m.b];return'<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b,!a.bot||!b.bot)+replay(m)+'</div>'}).join("");
+  body='<h3>Турнирная таблица</h3><table class="analysis-table"><thead><tr><th>Участник</th><th>О</th><th>В</th><th>Н</th><th>П</th></tr></thead><tbody>'+stats.map(p=>'<tr><td>'+p.name+'</td><td>'+p.pts+'</td><td>'+p.w+'</td><td>'+p.d+'</td><td>'+p.l+'</td></tr>').join("")+'</tbody></table><h3>Матчи лиги</h3>'+rows;
  }else{
-  const round=t.rounds[t.currentRound]||[];
-  const matches=round.map(m=>{if(m.bye)return '<div class="tournament-match"><b>'+m.a.name+'</b><span>Проход без игры</span></div>';const a=m.a,b=m.b;return '<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b)+'</div>'}).join("");
-  box.innerHTML='<div class="tournament-progress">Симуляция раунда · '+t.progress+' матчей сыграно'+(t.simulating?' · выполняется':'')+'</div><h3>Плей-офф · раунд '+(t.currentRound+1)+'</h3>'+matches+(t.champion?'<h3>Чемпион: '+t.champion.name+'</h3>':'');
+  body=t.rounds.map((round,ri)=>'<h3>'+(ri===t.currentRound?"Текущий раунд · ":"Раунд ")+(ri+1)+'</h3>'+round.map(m=>{if(m.bye)return'<div class="tournament-match"><b>'+m.a.name+'</b><span>Проход без игры</span></div>';const a=m.a,b=m.b;return'<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b,ri===t.currentRound&&(!a.bot||!b.bot))+replay(m)+'</div>'}).join("")).join("");
+  if(t.champion)body+='<h3>Чемпион: '+t.champion.name+'</h3>';
  }
+ box.innerHTML='<div class="tournament-progress">Реальные партии Stockfish · '+t.progress+' матчей завершено'+(t.simulating?' · симуляция идёт':'')+'</div>'+body+(t.errors?.length?'<p class="tournament-error">'+t.errors.map(x=>String(x)).join(" · ")+'</p>':"");
  box.querySelectorAll("[data-play-match]").forEach(el=>el.onclick=()=>playTournamentMatch(el.dataset.playMatch));
 }
 function advanceKnockout(){
