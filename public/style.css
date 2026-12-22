@@ -299,3 +299,8 @@ body[data-style="glass"] .piece{opacity:.58!important;filter:drop-shadow(0 0 9px
 .tournament-results .analysis-table{width:100%;border-collapse:collapse;font-size:11px}
 .tournament-results .analysis-table th,.tournament-results .analysis-table td{padding:9px 7px;border-bottom:1px solid #ffffff16;text-align:left}
 @media(max-width:520px){.tournament-results{padding:12px}.tournament-match{flex-wrap:wrap}.tournament-play{margin-left:auto}.tournament-progress{font-size:9px}}
+
+/* Final portrait compatibility and tournament UI */
+.bot-face.has-portrait{filter:none!important}
+.bot-face.has-portrait:before,.bot-face.has-portrait:after{display:none!important}
+.bot-face.has-portrait.light,.dialogue-avatar.has-portrait.light{filter:none!important}
