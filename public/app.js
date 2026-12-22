@@ -81,10 +81,12 @@ function applyBotPortrait(face,id){
  const slot=portraitSlots[id];
  if(Number.isInteger(slot)){
   const col=slot%6,row=Math.floor(slot/6);
-  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.24")',"important");
+  const hiRes=slot>=24;
+  const src=hiRes?"/portraits-row-4.webp?v=1.3.25":"/portraits-transparent.webp?v=1.3.25";
+  face.style.setProperty("background-image",'url("'+src+'")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size","600% 500%","important");
-  face.style.setProperty("background-position",((col/5)*100)+"% "+((row/4)*100)+"%","important");
+  face.style.setProperty("background-size",hiRes?"600% 100%":"600% 500%","important");
+  face.style.setProperty("background-position",((col/5)*100)+"% "+(hiRes?"0%":((row/4)*100)+"%"),"important");
   face.style.setProperty("background-color","transparent","important");
   face.style.setProperty("background-blend-mode","normal","important");
   face.style.setProperty("filter","none","important");
