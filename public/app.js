@@ -75,31 +75,28 @@ document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{pieceColor=b.data
 function applyBotPortrait(face,id){
  const name=bots.find(x=>x[0]===id)?.[1]||id;
  const initials=name.split(" ").map(x=>x[0]).slice(0,2).join("");
- if(id==="professorx"){face.style.setProperty("background-image",'url("/portraits/professor-x.webp?v=1.3.26")',"important");face.style.setProperty("background-repeat","no-repeat","important");face.style.setProperty("background-size","cover","important");face.style.setProperty("background-position","center 24%","important");face.classList.add("has-portrait");face.classList.remove("portrait-fallback");face.title="Профессор Икс";return;}
- const portraitSlots={parrot:0,doom:2,lucifer:3,chico:4,barret:5,trump:6,kim:7,kardashian:8,kai:9,ishowspeed:10,messi:11,ronaldo:12,batman:13,superman:14,robin:15,gojo:16,capablanca:17,tal:18,polgar:19,fischer:20,anand:21,kasparov:22,nakamura:23,caruana:24,carlsen:25,jane:26,pep:27,l:28};
+ const portraitSlots={parrot:0,doom:1,lucifer:2,chico:3,barret:4,trump:5,kim:6,kardashian:7,kai:8,ishowspeed:9,messi:10,ronaldo:11,batman:12,superman:13,robin:14,gojo:15,capablanca:16,tal:17,polgar:18,fischer:19,anand:20,kasparov:21,nakamura:22,caruana:23,carlsen:24,jane:25,pep:26,stark:27,light:28,l:29,jason:30,ryuk:31,joker:32,sherlock:33,vader:34,professorx:35};
+ const slot=portraitSlots[id];
  face.querySelector(".portrait-image")?.remove();
  face.querySelector("b")?.remove();
- const slot=portraitSlots[id];
  if(Number.isInteger(slot)){
   const col=slot%6,row=Math.floor(slot/6);
-  const hiRes=slot>=24;
-  const src=hiRes?"/portraits-row-4.webp?v=1.3.25":"/portraits-transparent.webp?v=1.3.25";
-  face.style.setProperty("background-image",'url("'+src+'")',"important");
+  face.style.setProperty("background-image",'url("/portraits-atlas.webp?v=1.3.27")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size",hiRes?"600% 100%":"600% 500%","important");
-  face.style.setProperty("background-position",((col/5)*100)+"% "+(hiRes?"0%":((row/4)*100)+"%"),"important");
+  face.style.setProperty("background-size","600% 600%","important");
+  face.style.setProperty("background-position",((col/5)*100)+"% "+((row/5)*100)+"%","important");
   face.style.setProperty("background-color","transparent","important");
-  face.style.setProperty("background-blend-mode","normal","important");
   face.style.setProperty("filter","none","important");
   face.classList.add("has-portrait");
+  face.classList.toggle("light",id==="light");
   face.classList.remove("portrait-fallback");
-  face.title="Твой прозрачный портрет: "+name;
+  face.title="Портрет: "+name;
   return;
  }
  face.style.setProperty("background-image","none","important");
  face.style.setProperty("background-size","auto","important");
  face.style.setProperty("background-position","center","important");
- face.classList.remove("has-portrait");
+ face.classList.remove("has-portrait","light");
  face.classList.add("portrait-fallback");
  face.textContent=initials;
 }function loadBotPortrait(id,face){applyBotPortrait(face,id);}
@@ -114,7 +111,7 @@ function pieceSvg(p){
 }
 function render(){syncThinkPanel();const board=$("board");board.innerHTML="";const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1],cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];ranks.forEach(rank=>cols.forEach(file=>{const sq=files[file]+rank,p=game.get(sq),el=document.createElement("button");el.className="sq "+((file+rank)%2?"dark":"light");if(selected===sq)el.classList.add("selected");if(legal.includes(sq))el.classList.add("target");if(lastMove&&(lastMove.from===sq||lastMove.to===sq))el.classList.add("last");if(p&&p.type==="k"&&p.color===game.turn()&&game.in_check())el.classList.add("check");if(p)el.innerHTML=pieceSvg(p);el.setAttribute("aria-label",sq);el.onclick=()=>tap(sq);board.append(el)}));renderMoves();updateStatus()}
 function renderMoves(){const h=game.history();$("moveCount").textContent=Math.ceil(h.length/2)+" ходов";$("moves").innerHTML=h.length?h.reduce((a,m,i)=>a+(i%2===0?'<span class="move-number">'+(Math.floor(i/2)+1)+'.</span>':'')+'<b>'+m+'</b>'+(moveTags[i]?'<span class="move-mark '+(moveTags[i].bad?"bad":"good")+'" title="'+moveTags[i].label+'">'+moveTags[i].icon+'</span>':'')+' ',""):"Пока нет ходов"}
-let fatalityTriggered=false;function showFatality(){if(fatalityTriggered||mode!=="bot"||!game.game_over())return;fatalityTriggered=true;const b=bots.find(x=>x[0]===selectedBot);const botWon=game.in_checkmate()&&game.turn()==="w";const title=botWon?(b&&b[0]==="chico"?"MOGGED":b&&b[0]==="jane"?"READ LIKE A BOOK":b&&b[0]==="gojo"?"DOMAIN EXPANSION":b&&b[0]==="tal"?"SACRIFICED":"FINISHER"):(game.in_checkmate()?"YOU WON":"DRAW");$("fatalityKicker").textContent=botWon?"OPPONENT FINISHER":"MATCH RESULT";$("fatalityTitle").textContent=title;$("fatalityLine").textContent=botWon?(b[0]==="chico"?"Чико переиграл тебя в этой партии. Реванш?":b[0]==="jane"?"Джейн прочитал позицию на несколько ходов вперёд.":"Партия завершена. Соперник оказался точнее."):(game.in_checkmate()?"Ты поставил мат. Отличная партия.":"Ничья. Никто не уступил.");$("fatality").classList.remove("hidden");}function updateStatus(){const over=game.game_over();if(over&&mode==="bot"&&lastBotSpeechResult!==game.fen()){lastBotSpeechResult=game.fen();botSay(game.in_checkmate()?(game.turn()==="w"?"victory":"defeat"):"draw");showFatality();}$("bottomDetail").textContent=over?(game.in_checkmate()?"Мат · партия завершена": "Ничья"):(game.turn()==="w"?"Ход белых":"Ход чёрных");$("topDetail").textContent=game.in_check()?"Король под шахом":mode==="bot"?"Stockfish · "+bots.find(x=>x[0]===selectedBot)[2]+" ELO":"Соперник";if(game.in_checkmate())$("gameTitle").textContent="Мат · партия завершена";else if(game.in_draw())$("gameTitle").textContent="Ничья";$("topToken").textContent=flipped?"♙":"♟";$("bottomToken").textContent=flipped?"♟":"♙"}
+let fatalityTriggered=false;function showFatality(){if(fatalityTriggered||mode!=="bot"||!game.game_over())return;fatalityTriggered=true;const b=bots.find(x=>x[0]===selectedBot);const botWon=game.in_checkmate()&&game.turn()==="w";const title=botWon?(b&&b[0]==="chico"?"MOGGED":b&&b[0]==="jane"?"READ LIKE A BOOK":b&&b[0]==="gojo"?"DOMAIN EXPANSION":b&&b[0]==="tal"?"SACRIFICED":"FINISHER"):(game.in_checkmate()?"YOU WON":"DRAW");$("fatalityKicker").textContent=botWon?"OPPONENT FINISHER":"MATCH RESULT";$("fatalityTitle").textContent=title;$("fatalityLine").textContent=botWon?(b[0]==="chico"?"Чико переиграл тебя в этой партии. Реванш?":b[0]==="jane"?"Джейн прочитал позицию на несколько ходов вперёд.":"Партия завершена. Соперник оказался точнее."):(game.in_checkmate()?"Ты поставил мат. Отличная партия.":"Ничья. Никто не уступил.");$("fatality").classList.remove("hidden");}function updateStatus(){const over=game.game_over();if(over&&tournamentActiveMatch)finishTournamentPlayerMatch();if(over&&mode==="bot"&&lastBotSpeechResult!==game.fen()){lastBotSpeechResult=game.fen();botSay(game.in_checkmate()?(game.turn()==="w"?"victory":"defeat"):"draw");showFatality();}$("bottomDetail").textContent=over?(game.in_checkmate()?"Мат · партия завершена": "Ничья"):(game.turn()==="w"?"Ход белых":"Ход чёрных");$("topDetail").textContent=game.in_check()?"Король под шахом":mode==="bot"?"Stockfish · "+bots.find(x=>x[0]===selectedBot)[2]+" ELO":"Соперник";if(game.in_checkmate())$("gameTitle").textContent="Мат · партия завершена";else if(game.in_draw())$("gameTitle").textContent="Ничья";$("topToken").textContent=flipped?"♙":"♟";$("bottomToken").textContent=flipped?"♟":"♙"}
 function tap(sq){if(engineBusy||game.game_over()||(online&&game.turn()!==myColor)||(online&&engineMode==="fuz"&&game.turn()===myColor)||(mode==="bot"&&(game.turn()==="b"||engineMode==="fuz"&&game.turn()==="w")))return;const p=game.get(sq);if(selected&&legal.includes(sq)){const m=game.move({from:selected,to:sq,promotion:"q"});if(m){lastMove={from:m.from,to:m.to};selected=null;legal=[];render();if(online)socket.emit("game:state",{code:roomCode,fen:game.fen(),san:m.san});if(mode==="bot"&&!game.game_over())scheduleEngineMove();return}}if(p&&(!online||p.color===myColor)){selected=sq;legal=game.moves({square:sq,verbose:true}).map(m=>m.to)}else{selected=null;legal=[]}render()}
 function loadEngine(){if(engineReady)return Promise.resolve();if(enginePromise)return enginePromise;enginePromise=new Promise((resolve,reject)=>{let settled=false;try{engine=new Worker("/engine/stockfish-19-lite-single.js");const timeout=setTimeout(()=>{if(!settled){settled=true;enginePromise=null;reject(Error("тайм-аут загрузки WASM"))}},30000);engine.onmessage=e=>{const msg=String(e.data);if(msg==="uciok"){engine.postMessage("setoption name Threads value 1");engine.postMessage("setoption name Hash value 128");engine.postMessage("setoption name Skill Level value 20");engine.postMessage("setoption name UCI_LimitStrength value false");engine.postMessage("isready");}if(msg==="readyok"&&!settled){settled=true;engineReady=true;clearTimeout(timeout);$("engineState").textContent="READY";$("engineMessage").textContent="Stockfish 19 готов.";resolve()}if(msg.startsWith("info ")&&msg.includes(" score ")){const cp=msg.match(/score cp (-?\d+)/),mate=msg.match(/score mate (-?\d+)/);if(cp)setEval(Number(cp[1])/100*(game.turn()==="w"?1:-1));else if(mate)setEval(Number(mate[1])*10)}if(msg.startsWith("bestmove")){engineBusy=false;const u=msg.split(" ")[1];if(u&&u!=="(none)"&&(mode==="bot"||(mode==="online"&&engineMode==="fuz"&&game.turn()===myColor))){const m=game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});if(m){lastMove={from:m.from,to:m.to};if(mode==="bot")botSay("reply");render();if(mode==="online")socket.emit("game:state",{code:roomCode,fen:game.fen(),san:m.san});$("engineMessage").textContent=(engineMode==="fuz"?"Fuz · ":"Stockfish · ")+m.san;if(!game.game_over())scheduleEngineMove()}}}};engine.onerror=()=>{clearTimeout(timeout);enginePromise=null;reject(Error("не удалось загрузить Worker/WASM"))};engine.postMessage("uci")}catch(e){enginePromise=null;reject(e)}});return enginePromise}
 function scheduleEngineMove(){if(game.game_over())return;$("engineMessage").textContent="Движок рассчитывает…";setTimeout(()=>{if(!game.game_over())engineMove()},120)}
@@ -144,48 +141,133 @@ $("activateFuz").onclick=async()=>{try{$("promoStatus").textContent="Прове�
 $("copyRoom").onclick=async()=>{try{await navigator.clipboard.writeText(roomCode);toast("Код скопирован")}catch(e){toast("Код комнаты: "+roomCode)}};
 socket.on("connect",()=>$("connection").textContent="ONLINE");socket.on("disconnect",()=>$("connection").textContent="OFFLINE");socket.on("room:joined",d=>{roomCode=d.code;myColor=d.color;playerProfiles[myColor]=getProfile();online=true;mode="online";if(d.fen)game.load(d.fen);$("roomCode").textContent=roomCode;$("roomPlayers").textContent="Ты подключён · "+(myColor==="w"?"белые":"чёрные");$("topName").textContent="Друг";startGame("online");socket.emit("profile:update",{code:roomCode,profile:getProfile()})});socket.on("room:error",m=>toast(m));socket.on("room:players",d=>$("roomPlayers").textContent="Игроки: "+d.players.map(x=>x.name||x).join(" · "));socket.on("room:profiles",d=>{(d.profiles||[]).forEach(x=>{playerProfiles[x.color]=x.profile||{}});render()});socket.on("game:state",d=>{if(d.fen){game.load(d.fen);lastMove=null;render();if(online&&engineMode==="fuz"&&game.turn()===myColor)scheduleEngineMove()}});socket.on("profile:update",d=>{if(d.profile&&d.color){const color=d.color==="w"?d.profile.color:null;if(color)$("topToken").style.color=color}});socket.on("room:profile",d=>{if(d.profile&&d.color){$("topToken").style.color=d.profile.color==="gold"?"#e8bd57":d.profile.color==="ruby"?"#d45b67":d.profile.color==="blue"?"#65a8e5":d.profile.color==="emerald"?"#62bd91":"#f3eee0"}});
 
-let tournamentState=null;
+let tournamentState=null,tournamentActiveMatch=null;
 $("tournamentOpen").onclick=()=>show("tournamentScreen");
 $("createTournament").onclick=()=>{
  const total=Math.max(2,Math.min(16,Number($("tournamentTotal").value)||8));
- const botCount=Math.max(0,Math.min(total,Number($("tournamentBots").value)||0));
+ const botCount=Math.max(1,Math.min(total-1,Number($("tournamentBots").value)||total-1));
  $("tournamentTotal").value=total;$("tournamentBots").value=botCount;
- const entrants=[];
- for(let i=0;i<total-botCount;i++)entrants.push({name:i===0?"Ты":"Игрок "+(i+1),elo:1000,bot:false});
+ const entrants=[{name:playerName||"Ты",elo:1000,bot:false,id:"human"}];
  const pool=[...bots].sort((a,b)=>Number(b[2])-Number(a[2]));
  for(let i=0;i<botCount;i++){const b=pool[i%pool.length];entrants.push({name:b[1],elo:Number(b[2]),bot:true,id:b[0]})}
+ while(entrants.length<total){const n=entrants.length;entrants.push({name:"Гость "+n,elo:1000,bot:true,id:"chico",guest:true})}
  const format=$("tournamentFormat").value;
- tournamentState={format,entrants,rounds:[],results:{}};
+ tournamentState={format,entrants,rounds:[],results:{},progress:0,total:0,simulating:false,errors:[]};
  if(format==="league"){
   const matches=[];for(let i=0;i<entrants.length;i++)for(let j=i+1;j<entrants.length;j++)matches.push({a:i,b:j,id:i+"-"+j});
-  tournamentState.matches=matches;
+  tournamentState.matches=matches;tournamentState.total=matches.filter(m=>m.a!==0&&m.b!==0).length;
  }else{
-  const first=[];for(let i=0;i<entrants.length;i+=2){if(entrants[i+1])first.push({a:entrants[i],b:entrants[i+1],id:"r0m"+i});else first.push({a:entrants[i],bye:true,id:"r0m"+i})}tournamentState.rounds=[first];tournamentState.currentRound=0;
+  const first=[];for(let i=0;i<entrants.length;i+=2){if(entrants[i+1])first.push({a:entrants[i],b:entrants[i+1],id:"r0m"+i});else first.push({a:entrants[i],bye:true,id:"r0m"+i})}
+  tournamentState.rounds=[first];tournamentState.currentRound=0;
  }
- // Автоматическая симуляция: фаворит выигрывает чаще, но сенсации и ничьи возможны.
- const outcome=(a,b)=>{const diff=(a.elo||1000)-(b.elo||1000),pa=1/(1+Math.pow(10,-diff/400)),drawChance=.08+Math.max(0,.12-Math.abs(diff)/5000),r=Math.random();if(r<drawChance)return "d";return r<drawChance+(1-drawChance)*pa?"a":"b"};
- if(format==="league")tournamentState.matches.forEach(m=>tournamentState.results[m.id]=outcome(entrants[m.a],entrants[m.b]));
- else{let guard=0;while(!tournamentState.champion&&guard++<8){const round=tournamentState.rounds[tournamentState.currentRound]||[];round.forEach(m=>{if(m.bye)return;let aw=0,bw=0;for(let g=0;g<3&&aw<2&&bw<2;g++){const z=outcome(m.a,m.b);if(z==="a")aw++;else if(z==="b")bw++;else if(Math.random()<.5)aw++;else bw++;}tournamentState.results[m.id]=aw>bw?"a"+(bw===0?"20":"21"):"b"+(aw===0?"20":"21")});advanceKnockout();}}
-
- renderTournament();
+ renderTournament();runTournamentSimulations();
 };
+function simulateTournamentMatch(match){
+ return new Promise((resolve,reject)=>{
+  let worker,settled=false,plies=0,sim;
+  try{worker=new Worker("/engine/stockfish-19-lite-single.js");sim=new Chess()}catch(e){reject(e);return}
+  const finish=result=>{if(settled)return;settled=true;worker.terminate();resolve({result,plies,pgn:sim.pgn()})};
+  const fail=e=>{if(settled)return;settled=true;worker.terminate();reject(e instanceof Error?e:Error("Ошибка Stockfish"))};
+  const next=()=>{
+   if(sim.game_over()||plies>=120){finish(sim.game_over()&&!sim.is_draw()?(sim.turn()==="w"?"b":"a"):"d");return}
+   const p=sim.turn()==="w"?match.a:match.b,elo=Math.max(100,Math.min(3190,Number(p.elo)||1000));
+   worker.postMessage("setoption name UCI_LimitStrength value true");
+   worker.postMessage("setoption name UCI_Elo value "+elo);
+   worker.postMessage("setoption name Skill Level value "+Math.max(0,Math.min(20,Math.round(elo/160))));
+   worker.postMessage("position fen "+sim.fen());
+   worker.postMessage("go depth 4");
+  };
+  worker.onmessage=e=>{
+   const msg=String(e.data);
+   if(msg==="uciok"){worker.postMessage("isready");return}
+   if(msg==="readyok"){next();return}
+   if(msg.startsWith("bestmove")){
+    const u=msg.split(" ")[1];
+    if(!u||u==="(none)"){finish(sim.game_over()&&!sim.is_draw()?(sim.turn()==="w"?"b":"a"):"d");return}
+    try{sim.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});plies++;setTimeout(next,0)}catch(err){fail(err)}
+   }
+  };
+  worker.onerror=()=>fail(Error("Stockfish не загрузился"));
+  worker.postMessage("uci");
+ });
+}
+async function runTournamentSimulations(){
+ const t=tournamentState;if(!t||t.simulating)return;t.simulating=true;
+ try{
+  if(t.format==="league"){
+   for(const m of t.matches){
+    if(t.results[m.id]||m.a===0||m.b===0)continue;
+    t.activeMatch=m;renderTournament();
+    const out=await simulateTournamentMatch({a:t.entrants[m.a],b:t.entrants[m.b]});
+    t.results[m.id]=out.result;t.games=t.games||{};t.games[m.id]=out;t.progress++;t.activeMatch=null;renderTournament();
+   }
+  }else{
+   let guard=0;
+   while(guard++<6){
+    const round=t.rounds[t.currentRound]||[];
+    for(const m of round){
+     if(m.bye||t.results[m.id]||!m.a.bot||!m.b.bot)continue;
+     t.activeMatch=m;renderTournament();
+     const out=await simulateTournamentMatch(m);
+     t.results[m.id]=out.result==="d"?(Math.random()<.5?"a":"b"):out.result;
+     t.games=t.games||{};t.games[m.id]=out;t.progress++;t.activeMatch=null;renderTournament();
+    }
+    if(round.some(m=>!m.bye&&!t.results[m.id]))break;
+    const old=t.currentRound;advanceKnockout();if(t.champion||t.currentRound===old)break;
+   }
+  }
+ }catch(e){t.errors.push(e.message||"Ошибка симуляции")}
+ finally{t.simulating=false;t.activeMatch=null;renderTournament()}
+}
+function playTournamentMatch(matchId){
+ const t=tournamentState;if(!t)return;
+ const match=t.format==="league"?t.matches.find(m=>m.id===matchId):(t.rounds[t.currentRound]||[]).find(m=>m.id===matchId);
+ if(!match||match.bye)return;
+ const a=t.format==="league"?t.entrants[match.a]:match.a,b=t.format==="league"?t.entrants[match.b]:match.b;
+ const humanIsA=!a.bot,opponent=humanIsA?b:a;
+ if(!opponent)return;
+ const chosen=bots.find(x=>x[0]===opponent.id)||bots.find(x=>x[0]==="chico");
+ tournamentActiveMatch={matchId,format:t.format,match,humanIsA,completed:false};
+ selectedBot=chosen[0];mode="bot";online=false;engineMode="bot";fuzEnabled=false;botDepth=Math.max(4,Math.min(9,chosen[4]||6));
+ game.reset();lastMove=null;selected=null;legal=[];moveTags=[];playerProfiles={w:getProfile(),b:{color:"ivory"}};
+ $("topName").textContent=opponent.name;$("topDetail").textContent=opponent.elo+" ELO · турнирный матч";
+ $("dialogueAvatar").textContent=chosen[1].split(" ").map(x=>x[0]).join("").slice(0,2);applyBotPortrait($("dialogueAvatar"),chosen[0]);
+ $("dialogueSpeaker").textContent=opponent.name.toUpperCase();botSay("greeting");fatalityTriggered=false;
+ startGame("bot");loadEngine().then(()=>{if(!game.game_over()&&game.turn()==="b")scheduleEngineMove()}).catch(e=>toast("Stockfish: "+e.message));
+}
+function finishTournamentPlayerMatch(){
+ const active=tournamentActiveMatch;if(!active||active.completed||!tournamentState)return;
+ active.completed=true;
+ const playerWon=game.in_checkmate()?game.turn()==="b":false;
+ const draw=game.is_draw()||(!game.in_checkmate()&&game.game_over());
+ let score=draw?"d":playerWon?"a":"b";
+ if(!active.humanIsA)score=score==="a"?"b":score==="b"?"a":"d";
+ const t=tournamentState;
+ if(active.format==="league")t.results[active.matchId]=score;
+ else{t.results[active.matchId]=score==="d"?(Math.random()<.5?"a":"b"):score;advanceKnockout()}
+ tournamentActiveMatch=null;renderTournament();runTournamentSimulations();
+}
 function renderTournament(){
  const box=$("tournamentResults");box.classList.remove("hidden");const t=tournamentState;if(!t)return;
+ const status=m=>{const v=t.results[m.id];if(!v)return (t.activeMatch?.id===m.id?"Симулируется…":"Ожидает");return v==="d"?"½–½":v==="a"?"1–0":"0–1"};
+ const playButton=(m,a,b)=>!t.results[m.id]&&!t.activeMatch&&(!a.bot||!b.bot)?'<button class="tournament-play" data-play-match="'+m.id+'">Играть партию</button>':'';
  if(t.format==="league"){
-  const stats=t.entrants.map(p=>({name:p.name,pts:0,w:0,d:0,l:0}));
-  const rows=t.matches.map(m=>{const v=t.results[m.id]||"";if(v==="a"){stats[m.a].pts+=3;stats[m.a].w++;stats[m.b].l++}if(v==="d"){stats[m.a].pts++;stats[m.b].pts++;stats[m.a].d++;stats[m.b].d++}if(v==="b"){stats[m.b].pts+=3;stats[m.b].w++;stats[m.a].l++}return '<div class="tournament-match"><span>'+t.entrants[m.a].name+' <small>vs</small> '+t.entrants[m.b].name+'</span><select data-match="'+m.id+'"><option value="">Результат</option><option value="a" '+(v==="a"?"selected":"")+'>Победа '+t.entrants[m.a].name+'</option><option value="d" '+(v==="d"?"selected":"")+'>Ничья</option><option value="b" '+(v==="b"?"selected":"")+'>Победа '+t.entrants[m.b].name+'</option></select></div>'}).join("");
+  const stats=t.entrants.map(p=>({name:p.name,pts:0,w:0,d:0,l:0,played:0}));
+  t.matches.forEach(m=>{const v=t.results[m.id];if(!v)return;stats[m.a].played++;stats[m.b].played++;if(v==="a"){stats[m.a].pts+=3;stats[m.a].w++;stats[m.b].l++}else if(v==="d"){stats[m.a].pts++;stats[m.b].pts++;stats[m.a].d++;stats[m.b].d++}else{stats[m.b].pts+=3;stats[m.b].w++;stats[m.a].l++}});
   stats.sort((a,b)=>b.pts-a.pts||b.w-a.w);
-  box.innerHTML='<h3>Турнирная таблица</h3><table class="analysis-table"><thead><tr><th>Участник</th><th>О</th><th>В</th><th>Н</th><th>П</th></tr></thead><tbody>'+stats.map(p=>'<tr><td>'+p.name+'</td><td>'+p.pts+'</td><td>'+p.w+'</td><td>'+p.d+'</td><td>'+p.l+'</td></tr>').join("")+'</tbody></table><h3>Матчи лиги</h3>'+rows;
+  const rows=t.matches.map(m=>{const a=t.entrants[m.a],b=t.entrants[m.b];return '<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b)+'</div>'}).join("");
+  box.innerHTML='<div class="tournament-progress">Симуляция движком · '+t.progress+'/'+t.total+' матчей'+(t.simulating?' · выполняется':'')+'</div><h3>Турнирная таблица</h3><table class="analysis-table"><thead><tr><th>Участник</th><th>О</th><th>В</th><th>Н</th><th>П</th></tr></thead><tbody>'+stats.map(p=>'<tr><td>'+p.name+'</td><td>'+p.pts+'</td><td>'+p.w+'</td><td>'+p.d+'</td><td>'+p.l+'</td></tr>').join("")+'</tbody></table><h3>Матчи лиги</h3>'+rows;
  }else{
-  const round=t.rounds[t.currentRound]||[];const matches=round.map(m=>{if(m.bye)return '<div class="tournament-match"><b>'+m.a.name+'</b><span>Проход без игры</span></div>';const v=t.results[m.id]||"";return '<div class="tournament-match"><span>'+m.a.name+' <small>vs</small> '+m.b.name+'</span><select data-match="'+m.id+'"><option value="">Серия не сыграна</option><option value="a20" '+(v==="a20"?"selected":"")+'>Победа '+m.a.name+' · 2:0</option><option value="a21" '+(v==="a21"?"selected":"")+'>Победа '+m.a.name+' · 2:1</option><option value="b20" '+(v==="b20"?"selected":"")+'>Победа '+m.b.name+' · 2:0</option><option value="b21" '+(v==="b21"?"selected":"")+'>Победа '+m.b.name+' · 2:1</option></select></div>'}).join("");
-  box.innerHTML='<h3>Плей-офф · раунд '+(t.currentRound+1)+'</h3>'+matches+(t.champion?'<h3>Чемпион: '+t.champion.name+'</h3>':'');
+  const round=t.rounds[t.currentRound]||[];
+  const matches=round.map(m=>{if(m.bye)return '<div class="tournament-match"><b>'+m.a.name+'</b><span>Проход без игры</span></div>';const a=m.a,b=m.b;return '<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b)+'</div>'}).join("");
+  box.innerHTML='<div class="tournament-progress">Симуляция раунда · '+t.progress+' матчей сыграно'+(t.simulating?' · выполняется':'')+'</div><h3>Плей-офф · раунд '+(t.currentRound+1)+'</h3>'+matches+(t.champion?'<h3>Чемпион: '+t.champion.name+'</h3>':'');
  }
- box.querySelectorAll("[data-match]").forEach(el=>el.onchange=()=>{t.results[el.dataset.match]=el.value;if(t.format==="knockout")advanceKnockout();renderTournament()});
+ box.querySelectorAll("[data-play-match]").forEach(el=>el.onclick=()=>playTournamentMatch(el.dataset.playMatch));
 }
 function advanceKnockout(){
  const t=tournamentState,round=t.rounds[t.currentRound];if(!round)return;
  if(round.some(m=>!m.bye&&!t.results[m.id]))return;
- const winners=[];round.forEach(m=>{if(m.bye){winners.push(m.a);return}const v=t.results[m.id];winners.push(v.startsWith("a")?m.a:m.b)});
+ const winners=[];round.forEach(m=>{if(m.bye){winners.push(m.a);return}const v=t.results[m.id];winners.push(v==="a"?m.a:m.b)});
  if(winners.length===1){t.champion=winners[0];return}
  const next=[];for(let i=0;i<winners.length;i+=2){if(winners[i+1])next.push({a:winners[i],b:winners[i+1],id:"r"+(t.currentRound+1)+"m"+i});else next.push({a:winners[i],bye:true,id:"r"+(t.currentRound+1)+"m"+i})}
  t.rounds.push(next);t.currentRound++;
