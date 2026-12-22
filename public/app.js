@@ -148,8 +148,8 @@ $("createTournament").onclick=()=>{
  const rawBotCount=Number($("tournamentBots").value);const botCount=Math.max(0,Math.min(total-1,Number.isFinite(rawBotCount)?rawBotCount:total-1));
  $("tournamentTotal").value=total;$("tournamentBots").value=botCount;
  const entrants=[{name:playerName||"Ты",elo:1000,bot:false,id:"human"}];
- const pool=[...bots].sort((a,b)=>Number(b[2])-Number(a[2]));
- for(let i=0;i<botCount;i++){const b=pool[i%pool.length];entrants.push({name:b[1],elo:Number(b[2]),bot:true,id:b[0]})}
+ const pool=[...bots].sort((a,b)=>Number(a[2])-Number(b[2]));
+ for(let i=0;i<botCount;i++){const index=botCount===1?Math.floor((pool.length-1)/2):Math.round(i*(pool.length-1)/(botCount-1));const b=pool[index];entrants.push({name:b[1],elo:Number(b[2]),bot:true,id:b[0]})}
  while(entrants.length<total){const n=entrants.length;entrants.push({name:"Гость "+n,elo:1000,bot:true,id:"chico",guest:true})}
  const format=$("tournamentFormat").value;
  tournamentState={format,entrants,rounds:[],results:{},games:{},progress:0,total:0,simulating:false,errors:[]};
