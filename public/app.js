@@ -85,7 +85,7 @@ function applyBotPortrait(face,id){
   face.classList.add("generated");
  }else if(Number.isInteger(slot)){
   const col=slot%6,row=Math.floor(slot/6);
-  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.30")',"important");
+  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.31")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
   face.style.setProperty("background-size","600% 600%","important");
   face.style.setProperty("background-position",((col/5)*100)+"% "+((row/5)*100)+"%","important");
