@@ -304,3 +304,5 @@ body[data-style="glass"] .piece{opacity:.58!important;filter:drop-shadow(0 0 9px
 .bot-face.has-portrait{filter:none!important}
 .bot-face.has-portrait:before,.bot-face.has-portrait:after{display:none!important}
 .bot-face.has-portrait.light,.dialogue-avatar.has-portrait.light{filter:none!important}
+
+.bot-face.has-portrait.generated{background-size:cover!important;background-position:center!important}
