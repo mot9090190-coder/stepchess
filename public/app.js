@@ -77,25 +77,26 @@ function applyBotPortrait(face,id){
  const portraitSlots={parrot:0,doom:1,lucifer:2,chico:3,barret:4,trump:5,kim:6,kardashian:7,kai:8,ishowspeed:9,messi:10,ronaldo:11,batman:12,superman:13,robin:14,gojo:15,capablanca:16,tal:17,polgar:18,fischer:19,anand:20,kasparov:21,nakamura:22,caruana:23,carlsen:24,jane:25,pep:26,stark:27,light:28,l:29,jason:30,ryuk:31,joker:32,sherlock:33,vader:34,professorx:35};
  face.querySelector(".portrait-image")?.remove();face.querySelector("b")?.remove();
  const slot=portraitSlots[id];
- if(id==="light"&&typeof window.stepPortrait==="function"){
+ if((id==="light"||slot>=29)&&typeof window.stepPortrait==="function"){
   face.style.setProperty("background-image",'url("'+window.stepPortrait(id)+'")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size","cover","important");
+  face.style.setProperty("background-size","contain","important");
   face.style.setProperty("background-position","center","important");
   face.classList.add("generated");
+ }else if(slot>=24&&slot<=28){
+  const col=slot-24;
+  face.style.setProperty("background-image",'url("/portraits-row-4.webp?v=1.3.43")',"important");
+  face.style.setProperty("background-repeat","no-repeat","important");
+  face.style.setProperty("background-size","600% 100%","important");
+  face.style.setProperty("background-position",(col/5*100)+"% center","important");
+  face.classList.remove("generated");
  }else if(Number.isInteger(slot)){
   const col=slot%6,row=Math.floor(slot/6);
-  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.41")',"important");
+  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.43")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size","600% 600%","important");
-  face.style.setProperty("background-position",((col/5)*100)+"% "+((row/5)*100)+"%","important");
+  face.style.setProperty("background-size","600% 500%","important");
+  face.style.setProperty("background-position",(col/5*100)+"% "+(row/4*100)+"%","important");
   face.classList.remove("generated");
- }else if(typeof window.stepPortrait==="function"){
-  face.style.setProperty("background-image",'url("'+window.stepPortrait(id)+'")',"important");
-  face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size","cover","important");
-  face.style.setProperty("background-position","center","important");
-  face.classList.add("generated");
  }else{face.textContent=name.slice(0,2);face.classList.add("portrait-fallback")}
  face.style.setProperty("background-color","transparent","important");face.style.setProperty("filter","none","important");
  face.classList.add("has-portrait");face.classList.toggle("light",id==="light");face.classList.remove("portrait-fallback");face.title="Портрет: "+name;
