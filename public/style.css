@@ -385,3 +385,5 @@ button,input,select{font-family:inherit}
 .fatality-card{margin-top:76px}
 @keyframes finPortrait{0%{opacity:0;transform:translateX(-50%) translateY(20px) scale(.6)}65%{opacity:1;transform:translateX(-50%) translateY(-4px) scale(1.06)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
 @media(max-height:700px){.fatality-portrait{top:12px;width:82px;height:82px}.fatality-card{margin-top:52px}}
+
+#fatality[data-bot="ryuk"] .fatality-card{border-color:#8ba879!important;box-shadow:0 30px 110px #000d,0 0 75px #7da36b55!important}#fatality[data-bot="doom"] .fatality-card{border-color:#6d8d83!important;box-shadow:0 30px 110px #000d,0 0 75px #4d9a7655!important}#fatality[data-bot="gojo"] .fatality-card{border-color:#8da8ee!important;box-shadow:0 30px 110px #000d,0 0 75px #809bff66!important}#fatality[data-bot="tal"] .fatality-card{border-color:#bf725f!important;box-shadow:0 30px 110px #000d,0 0 75px #bd554655!important}#fatality[data-bot="parrot"] .fatality-card{border-color:#a8cb68!important;box-shadow:0 30px 110px #000d,0 0 75px #9ac65c55!important}
