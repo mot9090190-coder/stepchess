@@ -74,33 +74,20 @@ function updatePiecePreview(){const p=$("pieceStylePreview");if(p){p.dataset.sty
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{pieceColor=b.dataset.color;localStorage.setItem("sc-color",pieceColor);loadProfileUI();applyTheme();render()});document.querySelectorAll(".board-theme").forEach(b=>b.onclick=()=>{boardTheme=b.dataset.board;localStorage.setItem("sc-board",boardTheme);loadProfileUI();applyTheme();render()});$("pieceStyle").onchange=()=>{pieceStyle=$("pieceStyle").value;localStorage.setItem("sc-style",pieceStyle);applyTheme();updatePiecePreview();render()};$("saveProfile").onclick=()=>{playerName=$("profileName").value.trim()||"Игрок";pieceStyle=$("pieceStyle").value;applyTheme();updatePiecePreview();render();["sc-name","sc-color","sc-board","sc-style"].forEach((k,i)=>localStorage.setItem(k,[playerName,pieceColor,boardTheme,pieceStyle][i]));toast("Профиль сохранён");if(online&&roomCode)socket.emit("profile:update",{code:roomCode,profile:getProfile()});back()};
 function applyBotPortrait(face,id){
  const name=bots.find(x=>x[0]===id)?.[1]||id;
- const portraitSlots={parrot:0,doom:1,lucifer:2,chico:3,barret:4,trump:5,kim:6,kardashian:7,kai:8,ishowspeed:9,messi:10,ronaldo:11,batman:12,superman:13,robin:14,gojo:15,capablanca:16,tal:17,polgar:18,fischer:19,anand:20,kasparov:21,nakamura:22,caruana:23,carlsen:24,jane:25,pep:26,stark:27,light:28,l:29,jason:30,ryuk:31,joker:32,sherlock:33,vader:34,professorx:35};
+ const slot=bots.findIndex(x=>x[0]===id);
  face.querySelector(".portrait-image")?.remove();face.querySelector("b")?.remove();
- const slot=portraitSlots[id];
- if((id==="light"||slot>=29)&&typeof window.stepPortrait==="function"){
-  face.style.setProperty("background-image",'url("'+window.stepPortrait(id)+'")',"important");
-  face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size","contain","important");
-  face.style.setProperty("background-position","center","important");
-  face.classList.add("generated");
- }else if(slot>=24&&slot<=28){
-  const col=slot-24;
-  face.style.setProperty("background-image",'url("/portraits-row-4.webp?v=1.3.43")',"important");
-  face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size","600% 100%","important");
-  face.style.setProperty("background-position",(col/5*100)+"% center","important");
-  face.classList.remove("generated");
- }else if(Number.isInteger(slot)){
+ if(slot>=0){
   const col=slot%6,row=Math.floor(slot/6);
-  face.style.setProperty("background-image",'url("/portraits-transparent.webp?v=1.3.43")',"important");
+  face.style.setProperty("background-image",'url("/portraits-final.png?v=1.3.43")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
   face.style.setProperty("background-size","600% 500%","important");
   face.style.setProperty("background-position",(col/5*100)+"% "+(row/4*100)+"%","important");
   face.classList.remove("generated");
  }else{face.textContent=name.slice(0,2);face.classList.add("portrait-fallback")}
  face.style.setProperty("background-color","transparent","important");face.style.setProperty("filter","none","important");
- face.classList.add("has-portrait");face.classList.toggle("light",id==="light");face.classList.remove("portrait-fallback");face.title="Портрет: "+name;
-}function loadBotPortrait(id,face){applyBotPortrait(face,id);}
+ face.classList.add("has-portrait");face.classList.remove("portrait-fallback");face.title="Портрет: "+name;
+}
+function loadBotPortrait(id,face){applyBotPortrait(face,id);}
 function renderBots(){$("botList").innerHTML="";bots.forEach((b,i)=>{const el=document.createElement("button");el.className="bot-option"+(selectedBot===b[0]?" selected":"");el.innerHTML='<span class="bot-face '+b[0]+'"><b>'+b[1].split(" ").map(x=>x[0]).join("").slice(0,2)+'</b><i>'+String(i+1).padStart(2,"0")+'</i></span><span class="bot-copy"><b>'+b[1]+'</b><small class="bot-meta"><span>OPPONENT PROFILE</span><span>COMPUTER PLAYER</span></small></span><strong>~'+b[2]+'<small>ELO</small></strong><span class="bot-select-mark">↗</span>';el.onclick=()=>{selectedBot=b[0];botDepth=b[4];renderBots()};$("botList").append(el);loadBotPortrait(b[0],el.querySelector(".bot-face"))})}$("startBot").onclick=async()=>{const b=bots.find(x=>x[0]===selectedBot);mode="bot";online=false;engineMode=fuzEnabled?"fuz":"bot";botDepth=b[4];game.reset();playerProfiles={w:getProfile(),b:{color:"ivory"}};$("topName").textContent=b[1];$("topDetail").textContent=b[2]+" ELO · "+b[5]+" · "+b[6];lastBotSpeechResult="";botSpeechIndex=0;botSay("greeting");$("topToken").textContent="♟";$("dialogueAvatar").style.backgroundImage="";$("dialogueAvatar").textContent=b[1].split(" ").map(x=>x[0]).join("").slice(0,2);applyBotPortrait($("dialogueAvatar"),b[0]);$("dialogueSpeaker").textContent=b[1].toUpperCase();fatalityTriggered=false;startGame("bot");try{await loadEngine();toast(fuzEnabled?"Fuz активен · Stockfish играет за тебя":"Stockfish готов · "+b[1]);scheduleEngineMove()}catch(e){toast("Stockfish: "+e.message)}};
 function startGame(type){show("gameScreen");online=type==="online";flipped=online&&myColor==="b";$("gameBadge").textContent=online?"ONLINE":type==="bot"?"VS BOT":"LOCAL";$("bottomName").textContent=playerName;$("bottomDetail").textContent="Игрок";$("topName").textContent=$("topName").textContent|| (type==="local"?"Второй игрок":"Соперник");$("roomPanel").classList.toggle("hidden",!online);$("gameTitle").textContent=type==="bot"?"Матч против бота":type==="online"?"Онлайн-комната":"Локальная партия";applyTheme();render();if(engineMode==="bot"||engineMode==="fuz"){loadEngine().then(()=>{if((mode==="bot"&&engineMode==="fuz"&&game.turn()==="w")||(mode==="online"&&engineMode==="fuz"&&game.turn()===myColor))scheduleEngineMove()}).catch(()=>{})}}
 function applyTheme(){pieceStyle="classic";document.body.dataset.board=boardTheme;document.body.dataset.style="classic"}
