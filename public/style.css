@@ -624,3 +624,15 @@ button,input,select{font:inherit;touch-action:manipulation}
 .fatality{padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
 @supports(height: -webkit-fill-available){body{min-height:-webkit-fill-available}}
 @media(max-width:600px){.game-layout{min-width:0}.board-column,.game-side{min-width:0;width:100%}.game-screen{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}.game-actions button{min-height:42px}.fatality-card{width:min(94vw,480px);max-height:82dvh;overflow:auto}.dev-finish-avatar{top:19%}}
+
+/* Replay board mirrors the live board theme and piece styling */
+.sc-replay-board[data-style="nebula"] .piece{color:#c7a4ff;text-shadow:0 0 7px #8b5cf6,0 0 16px #4f46e5;-webkit-text-stroke:1px #e6d5ff}
+.sc-replay-board[data-style="royal"] .piece{color:#f0cf79;text-shadow:0 2px 2px #251600,0 0 8px #d5a93a;-webkit-text-stroke:1px #fff0b8}
+.sc-replay-board[data-style="holo"] .piece{color:#8df4ff;text-shadow:0 0 5px #32d9ff,0 0 13px #b35cff;-webkit-text-stroke:1px #e7ffff}
+.sc-replay-board[data-style="obsidian"] .piece-glyph{color:#aab0c2;text-shadow:0 0 7px #8993ad,0 2px 2px #000}
+.sc-replay-board[data-style="inferno"] .piece-glyph{color:#ff9a54;text-shadow:0 0 8px #ff4b24,0 2px 2px #4b1008}
+.sc-replay-board[data-style="prism"] .piece-glyph{background:linear-gradient(135deg,#ff5d8f,#ffd76b,#63e6ff,#b78cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sc-replay-board[data-style="cyber"] .piece-glyph{color:#63f5ff;text-shadow:0 0 8px #00bcd4,2px 0 #f05bff}
+.sc-replay-board[data-style="aurora"] .piece-glyph{background:linear-gradient(135deg,#8dffc4,#8dbbff,#d99cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sc-replay-board .piece{font-size:clamp(18px,6vw,38px);display:grid;place-items:center;width:100%;height:100%}
+.sc-replay-board .piece-glyph{line-height:1}
