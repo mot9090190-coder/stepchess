@@ -538,3 +538,5 @@ body:before{opacity:0!important}
 body[data-board="forest"] .sq.light,body[data-board="forest"] .sq.dark{filter:grayscale(.82) saturate(.18)}
 .sc-ach.unlocked{border-color:#c9b47f66!important;background:#c9b47f0b!important}
 .sc-ach-icon,.sc-ach em,.sc-ach-head span,.sc-rewards label,.sc-reward-extra label{color:#c9b47f!important}
+
+.room-clock{margin-top:12px;padding:12px;border:1px solid #c9b47f55;border-radius:10px;background:#141820;color:#f0e5ca;font:700 18px "DM Mono",monospace;text-align:center;letter-spacing:1px}.room-clock.clock-low{color:#e58a82;border-color:#b94b4b}
