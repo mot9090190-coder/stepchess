@@ -141,7 +141,66 @@ function showFatality(){if(fatalityTriggered||!["bot","local"].includes(mode)||!
 function showManualResult(title,line){fatalityTriggered=true;$("fatalityKicker").textContent="MATCH RESULT";$("fatalityTitle").textContent=title;$("fatalityLine").textContent=line;$("fatality").dataset.bot=selectedBot;$("fatality").dataset.effect=localStorage.getItem("sc-finish-effect")||"default";$("fatalityPortrait").className="fatality-portrait";if(mode==="bot")applyBotPortrait($("fatalityPortrait"),selectedBot);$("fatalityScene").innerHTML="";$("fatality").classList.remove("hidden","fatality-play");void $("fatality").offsetWidth;$("fatality").classList.add("fatality-play")}
 function updateStatus(){const over=game.game_over();if(over&&typeof scTrackGame==="function")scTrackGame();if(over&&tournamentActiveMatch)finishTournamentPlayerMatch();if(over&&mode==="bot"&&lastBotSpeechResult!==game.fen()){lastBotSpeechResult=game.fen();botSay(game.in_checkmate()?(game.turn()==="w"?"victory":"defeat"):"draw");showFatality();}$("bottomDetail").textContent=over?(game.in_checkmate()?"Мат · партия завершена": "Ничья"):(game.turn()==="w"?"Ход белых":"Ход чёрных");$("topDetail").textContent=game.in_check()?"Король под шахом":mode==="bot"?(bots.find(x=>x[0]===selectedBot)?.[2]||"—")+" ELO":"Соперник";refreshAccuracyLabels();if(game.in_checkmate()){$("gameTitle").textContent="Мат · партия завершена";const loser=game.turn(),king=game.board().flatMap((row,r)=>row.map((p,f)=>p&&p.type==="k"&&p.color===loser?files[f]+(8-r):null)).find(Boolean);document.querySelectorAll(".sq.mate-king").forEach(x=>x.classList.remove("mate-king"));if(king){const sq=[...document.querySelectorAll(".sq")].find(x=>x.getAttribute("aria-label")===king);if(sq)sq.classList.add("mate-king")}if(mode==="local"&&lastBotSpeechResult!==game.fen()){lastBotSpeechResult=game.fen();showFatality()}}else if(game.in_draw())$("gameTitle").textContent="Ничья";$("topToken").textContent=flipped?"♙":"♟";$("bottomToken").textContent=flipped?"♟":"♙"}
 function tap(sq){if(fatalityTriggered||engineBusy||game.game_over()||(online&&game.turn()!==myColor)||(online&&engineMode==="fuz"&&game.turn()===myColor)||(mode==="bot"&&(game.turn()==="b"||engineMode==="fuz"&&game.turn()==="w")))return;const p=game.get(sq);if(selected&&legal.includes(sq)){const beforeFen=game.fen();const m=game.move({from:selected,to:sq,promotion:"q"});if(m){const afterFen=game.fen();analyzeMoveLive(beforeFen,afterFen,m);lastMove={from:m.from,to:m.to};pendingMoveAnimation={from:m.from,to:m.to};selected=null;legal=[];render();if(mode==="bot"&&!game.game_over())botSay("playerMove",m);if(online)socket.emit("game:state",{code:roomCode,fen:game.fen(),san:m.san});if(mode==="bot"&&!game.game_over())scheduleEngineMove();return}}if(p&&(!online||p.color===myColor)){selected=sq;legal=game.moves({square:sq,verbose:true}).map(m=>m.to)}else{selected=null;legal=[]}render()}
-function loadEngine(){if(engineReady)return Promise.resolve();if(enginePromise)return enginePromise;enginePromise=new Promise((resolve,reject)=>{let settled=false;try{engine=new Worker("/engine/stockfish-19-lite-single.js");const timeout=setTimeout(()=>{if(!settled){settled=true;enginePromise=null;reject(Error("тайм-аут загрузки WASM"))}},30000);engine.onmessage=e=>{const msg=String(e.data);if(msg==="uciok"){engine.postMessage("setoption name Threads value 1");engine.postMessage("setoption name Hash value 32");engine.postMessage("setoption name Skill Level value 20");engine.postMessage("setoption name UCI_LimitStrength value false");engine.postMessage("isready");}if(msg==="readyok"&&!settled){settled=true;engineReady=true;clearTimeout(timeout);$("engineState").textContent="READY";$("engineMessage").textContent="Stockfish 19 готов.";resolve()}if(msg.startsWith("info ")&&msg.includes(" score ")){const cp=msg.match(/score cp (-?\d+)/),mate=msg.match(/score mate (-?\d+)/);if(cp)setEval(Number(cp[1])/100*(game.turn()==="w"?1:-1));else if(mate)setEval(Number(mate[1])*10)}if(msg.startsWith("bestmove")){engineBusy=false;const u=msg.split(" ")[1];if(u&&u!=="(none)"&&(mode==="bot"||(mode==="online"&&engineMode==="fuz"&&game.turn()===myColor))){const beforeFen=game.fen();const m=game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});if(m){analyzeMoveLive(beforeFen,game.fen(),m);lastMove={from:m.from,to:m.to};pendingMoveAnimation={from:m.from,to:m.to};if(mode==="bot")render();if(mode==="online")socket.emit("game:state",{code:roomCode,fen:game.fen(),san:m.san});$("engineMessage").textContent=(engineMode==="fuz"?"Fuz · ":"Stockfish · ")+m.san;if(!game.game_over()){if(mode==="bot")setTimeout(maybeAIOfferDraw,650);scheduleEngineMove()}}}};engine.onerror=()=>{clearTimeout(timeout);enginePromise=null;reject(Error("не удалось загрузить Worker/WASM"))};engine.postMessage("uci")}catch(e){enginePromise=null;reject(e)}});return enginePromise}
+function loadEngine(){
+ if(engineReady)return Promise.resolve();
+ if(enginePromise)return enginePromise;
+ enginePromise=new Promise((resolve,reject)=>{
+  let settled=false;
+  try{
+   engine=new Worker("/engine/stockfish-19-lite-single.js");
+   const timeout=setTimeout(()=>{
+    if(!settled){settled=true;enginePromise=null;reject(Error("тайм-аут загрузки WASM"))}
+   },30000);
+   engine.onmessage=e=>{
+    const msg=String(e.data);
+    if(msg==="uciok"){
+     engine.postMessage("setoption name Threads value 1");
+     engine.postMessage("setoption name Hash value 32");
+     engine.postMessage("setoption name Skill Level value 20");
+     engine.postMessage("setoption name UCI_LimitStrength value false");
+     engine.postMessage("isready");
+    }
+    if(msg==="readyok"&&!settled){
+     settled=true;engineReady=true;clearTimeout(timeout);
+     $("engineState").textContent="READY";
+     $("engineMessage").textContent="Stockfish 19 готов.";
+     resolve();
+    }
+    if(msg.startsWith("info ")&&msg.includes(" score ")){
+     const cp=msg.match(/score cp (-?\\d+)/),mate=msg.match(/score mate (-?\\d+)/);
+     if(cp)setEval(Number(cp[1])/100*(game.turn()==="w"?1:-1));
+     else if(mate)setEval(Number(mate[1])*10);
+    }
+    if(msg.startsWith("bestmove")){
+     engineBusy=false;
+     const u=msg.split(" ")[1];
+     if(u&&u!=="(none)"&&(mode==="bot"||(mode==="online"&&engineMode==="fuz"&&game.turn()===myColor))){
+      const beforeFen=game.fen();
+      const m=game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||"q"});
+      if(m){
+       analyzeMoveLive(beforeFen,game.fen(),m);
+       lastMove={from:m.from,to:m.to};
+       pendingMoveAnimation={from:m.from,to:m.to};
+       if(mode==="bot")render();
+       if(mode==="online")socket.emit("game:state",{code:roomCode,fen:game.fen(),san:m.san});
+       $("engineMessage").textContent=(engineMode==="fuz"?"Fuz · ":"Stockfish · ")+m.san;
+       if(!game.game_over()){
+        if(mode==="bot"&&typeof maybeAIOfferDraw==="function")setTimeout(maybeAIOfferDraw,650);
+        scheduleEngineMove();
+       }
+      }
+     }
+    }
+   };
+   engine.onerror=()=>{
+    clearTimeout(timeout);enginePromise=null;
+    reject(Error("не удалось загрузить Worker/WASM"));
+   };
+   engine.postMessage("uci");
+  }catch(e){enginePromise=null;reject(e)}
+ });
+ return enginePromise;
+}
 function scheduleEngineMove(){if(game.game_over())return;$("engineMessage").textContent="Движок рассчитывает…";setTimeout(()=>{if(!game.game_over())engineMove()},120)}
 function go(depth,moveTime){if(!engineReady||engineBusy||game.game_over())return;engineBusy=true;engine.postMessage("position fen "+game.fen());engine.postMessage(moveTime?"go movetime "+moveTime:"go depth "+depth)}
 function engineMove(){if((mode!=="bot"&&mode!=="online")||game.game_over())return;if(engineMode==="fuz"&&((mode==="bot"&&game.turn()==="w")||(mode==="online"&&game.turn()===myColor))){engine.postMessage("setoption name Skill Level value 20");engine.postMessage("setoption name UCI_LimitStrength value false");engine.postMessage("setoption name UCI_Elo value 3190");go(22,1000);return}if(game.turn()==="b"){const bot=bots.find(x=>x[0]===selectedBot);if(bot){const elo=Number(bot[2])||1000;if(elo>=1320){engine.postMessage("setoption name UCI_LimitStrength value true");engine.postMessage("setoption name UCI_Elo value "+Math.min(3190,elo));engine.postMessage("setoption name Skill Level value 20")}else{engine.postMessage("setoption name UCI_LimitStrength value false");engine.postMessage("setoption name Skill Level value "+Math.max(0,Math.min(8,Math.round((elo-100)/145))))}go(Math.min(botDepth,8),Math.max(450,Math.min(1200,450+Math.round(elo*.22))))} }}
