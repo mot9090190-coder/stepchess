@@ -267,7 +267,7 @@ function loadEngine(){
        analyzeMoveLive(beforeFen,game.fen(),m);
        lastMove={from:m.from,to:m.to};
        pendingMoveAnimation={from:m.from,to:m.to};
-       if(mode==="bot")render();
+       render();
        if(mode==="online")socket.emit("game:state",{code:roomCode,fen:game.fen(),san:m.san});
        $("engineMessage").textContent=(engineMode==="fuz"?"Fuz · ":"Stockfish · ")+m.san;
        if(!game.game_over()){
