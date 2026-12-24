@@ -287,9 +287,43 @@ function loadEngine(){
  });
  return enginePromise;
 }
-function scheduleEngineMove(){if(game.game_over()||(mode==="online"&&onlinePlayerCount!==2))return;if(mode==="bot"&&engineMode!=="fuz"&&game.turn()!=="b")return;if(mode==="bot"&&engineMode==="fuz"&&game.turn()!=="w")return;if(mode==="bot"&&engineMode!=="bot"&&engineMode!=="fuz")return;if(mode==="online"&&engineMode!=="fuz")return;const run=()=>{const delays={blitz:0,pro:850,advanced:2100};const delay=engineMode==="fuz"?(delays[thinkMode]??0):0;setTimeout(()=>{if(!game.game_over()&&!engineBusy)engineMove()},delay)};if(engineReady){run();return}loadEngine().then(run).catch(e=>{console.error("Engine startup:",e);$("engineState").textContent="ERROR";$("engineMessage").textContent="Stockfish не загрузился: "+e.message;toast("Не удалось запустить движок: "+e.message)})}
-function go(depth,moveTime){if(!engineReady||engineBusy||game.game_over())return;engineBusy=true;engine.postMessage("position fen "+game.fen());engine.postMessage(moveTime?"go movetime "+moveTime:"go depth "+depth);if(mode==="bot"){if(engineMoveWatchdog)clearTimeout(engineMoveWatchdog);engineMoveWatchdog=setTimeout(()=>{if(!engineBusy||mode!=="bot"||game.turn()!=="b")return;console.error("Bot engine timed out; applying safe fallback move");engineBusy=false;try{engine?.terminate()}catch{}engine=null;engineReady=false;enginePromise=null;const moves=game.moves({verbose:true});if(!moves.length)return;const m=moves.find(x=>x.captured||x.promotion||x.san.includes("+")||x.san.includes("#"))||moves[0];const beforeFen=game.fen();const played=game.move({from:m.from,to:m.to,promotion:m.promotion||"q"});if(played){analyzeMoveLive(beforeFen,game.fen(),played);lastMove={from:played.from,to:played.to};pendingMoveAnimation={from:played.from,to:played.to};render();$("engineMessage").textContent="Соперник продолжил партию.";if(!game.game_over())scheduleEngineMove() }},10000)}}
-function engineMove(){if((mode!=="bot"&&mode!=="online")||game.game_over()||(mode==="online"&&onlinePlayerCount!==2))return;if(engineMode==="fuz"&&((mode==="bot"&&game.turn()==="w")||(mode==="online"&&game.turn()===myColor))){engine.postMessage("setoption name Skill Level value 20");engine.postMessage("setoption name UCI_LimitStrength value false");engine.postMessage("setoption name UCI_Elo value 3190");go(30,4500);return}if(game.turn()==="b"){const bot=bots.find(x=>x[0]===selectedBot);if(bot){if(selectedBot==="stockfish"){engine.postMessage("setoption name UCI_LimitStrength value false");engine.postMessage("setoption name Skill Level value 20");go(30,4500);return}const elo=Number(bot[2])||1000;if(elo>=1320){engine.postMessage("setoption name UCI_LimitStrength value true");engine.postMessage("setoption name UCI_Elo value "+Math.min(3190,elo));engine.postMessage("setoption name Skill Level value 20")}else{engine.postMessage("setoption name UCI_LimitStrength value false");engine.postMessage("setoption name Skill Level value "+Math.max(0,Math.min(8,Math.round((elo-100)/145))))}go(Math.min(botDepth,8),Math.max(450,Math.min(1200,450+Math.round(elo*.22))))} }}
+function fallbackBotMove(reason="движок не ответил"){
+ if(mode!=="bot"||game.game_over()||game.turn()!=="b")return;
+ if(engineMoveWatchdog){clearTimeout(engineMoveWatchdog);engineMoveWatchdog=null}
+ engineBusy=false;
+ try{engine?.terminate()}catch{}
+ engine=null;engineReady=false;enginePromise=null;
+ const moves=game.moves({verbose:true});
+ if(!moves.length)return;
+ const m=moves.find(x=>x.captured||x.promotion||x.san.includes("+")||x.san.includes("#"))||moves[Math.floor(Math.random()*moves.length)];
+ const beforeFen=game.fen(),played=game.move({from:m.from,to:m.to,promotion:m.promotion||"q"});
+ if(played){analyzeMoveLive(beforeFen,game.fen(),played);lastMove={from:played.from,to:played.to};pendingMoveAnimation={from:played.from,to:played.to};render();$("engineMessage").textContent="Соперник сделал ход ("+reason+").";if(!game.game_over())scheduleEngineMove()}
+}
+function scheduleEngineMove(){
+ if(game.game_over())return;
+ if(mode==="bot"){
+  if(game.turn()!=="b"||engineBusy)return;
+  const run=()=>{if(mode==="bot"&&!game.game_over()&&game.turn()==="b"&&!engineBusy)engineMove()};
+  if(engineReady){run();return}
+  loadEngine().then(run).catch(e=>{console.error("Bot engine startup:",e);$("engineState").textContent="FALLBACK";$("engineMessage").textContent="Движок недоступен, включён резервный ход.";fallbackBotMove("резервный режим")});
+  return;
+ }
+ if(mode==="online"){
+  if(engineMode!=="fuz"||onlinePlayerCount!==2||game.turn()!==myColor||engineBusy)return;
+  const run=()=>{const delays={blitz:0,pro:850,advanced:2100};setTimeout(()=>{if(mode==="online"&&onlinePlayerCount===2&&!game.game_over()&&game.turn()===myColor&&!engineBusy)engineMove()},delays[thinkMode]??0)};
+  if(engineReady){run();return}
+  loadEngine().then(run).catch(e=>{console.error("Engine startup:",e);$("engineState").textContent="ERROR";$("engineMessage").textContent="Движок не загрузился: "+e.message;toast("Не удалось запустить движок: "+e.message)});
+ }
+}
+function go(depth,moveTime){
+ if(!engineReady||engineBusy||game.game_over())return;
+ engineBusy=true;engine.postMessage("position fen "+game.fen());engine.postMessage(moveTime?"go movetime "+moveTime:"go depth "+depth);
+ if(mode==="bot"){
+  if(engineMoveWatchdog)clearTimeout(engineMoveWatchdog);
+  engineMoveWatchdog=setTimeout(()=>{if(!engineBusy||mode!=="bot"||game.turn()!=="b")return;console.error("Bot engine timed out; applying fallback");fallbackBotMove("тайм-аут движка")},12000);
+ }
+}
+function engineMove(){if((mode!=="bot"&&mode!=="online")||game.game_over()||(mode==="online"&&onlinePlayerCount!==2))return;if(engineMode==="fuz"&&((mode==="bot"&&game.turn()==="w")||(mode==="online"&&game.turn()===myColor))){engine.postMessage("setoption name Skill Level value 20");engine.postMessage("setoption name UCI_LimitStrength value false");engine.postMessage("setoption name UCI_Elo value 3190");go(30,4500);return}if(game.turn()==="b"){const bot=bots.find(x=>x[0]===selectedBot);if(bot){const elo=Number(bot[2])||1000;if(elo>=1320){engine.postMessage("setoption name UCI_LimitStrength value true");engine.postMessage("setoption name UCI_Elo value "+Math.min(3190,elo));engine.postMessage("setoption name Skill Level value 20")}else{engine.postMessage("setoption name UCI_LimitStrength value false");engine.postMessage("setoption name Skill Level value "+Math.max(0,Math.min(8,Math.round((elo-100)/145))))}go(Math.min(botDepth,8),Math.max(450,Math.min(1200,450+Math.round(elo*.22))))} }}
 function analyzeGame(){
  if(analysisPending)return toast("Анализ уже выполняется");
  const history=game.history({verbose:true});
