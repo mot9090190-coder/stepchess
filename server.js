@@ -81,11 +81,12 @@ app.get("/health", (_, res) => res.json({
 io.on("connection", socket => {
   socket.on("room:create", ({ name, profile, timeControl } = {}) => {
     const code = Math.random().toString(36).slice(2, 8).toUpperCase();
-    rooms.set(code, {
+    const room = {
       players: [{ id: socket.id, name: String(name || "Игрок").slice(0, 20), color: "w", profile: profile || {} }],
       fen: null,
       clock: (()=>{const parts=String(timeControl||"0+0").split("+").map(Number),base=Math.max(0,Math.min(3600,parts[0]||0))*1000,inc=Math.max(0,Math.min(60,parts[1]||0))*1000;return {enabled:base>0,initialMs:base,incrementMs:inc,remaining:{w:base,b:base},turn:"w",lastTick:null,active:false}})()
-    });
+    };
+    rooms.set(code, room);
     socket.join(code);
     socket.emit("room:joined", { code, color: "w", players: 1, fen: null, clock: room.clock });
     io.to(code).emit("room:players", { players: [{ name: String(name || "Игрок").slice(0, 20), color: "w" }] });
@@ -153,7 +154,7 @@ io.on("connection", socket => {
     const room = rooms.get(normalizedCode);
     if (!room || !room.players.some(p => p.id === socket.id)) return;
     if (typeof fen !== "string" || fen.length > 120) return;
-    if(room.clock?.enabled&&room.clock.active){const mover=room.clock.turn,elapsed=Math.max(0,Date.now()-(room.clock.lastTick||Date.now()));room.clock.remaining[mover]-=elapsed;if(room.clock.remaining[mover]<=0){io.to(normalizedCode).emit("game:finish",{result:"timeout",winner:mover==="w"?"b":"w",loser:mover});return;}room.clock.remaining[mover]+=room.clock.incrementMs;room.clock.turn=fen.split(" ")[1]==="b"?"b":"w";room.clock.lastTick=Date.now();armRoomClock(normalizedCode,room);io.to(normalizedCode).emit("clock:state",room.clock);}
+    if(room.clock?.enabled&&room.clock.active){const mover=room.clock.turn,elapsed=Math.max(0,Date.now()-(room.clock.lastTick||Date.now()));room.clock.remaining[mover]-=elapsed;if(room.clock.remaining[mover]<=0){room.clock.active=false;clearTimeout(room.clockTimer);io.to(normalizedCode).emit("game:finish",{result:"timeout",winner:mover==="w"?"b":"w",loser:mover});return;}room.clock.remaining[mover]+=room.clock.incrementMs;room.clock.turn=fen.split(" ")[1]==="b"?"b":"w";room.clock.lastTick=Date.now();armRoomClock(normalizedCode,room);io.to(normalizedCode).emit("clock:state",room.clock);}
     room.fen = fen;
     socket.to(normalizedCode).emit("game:state", { fen, san: String(san || "").slice(0, 20) });
   });
