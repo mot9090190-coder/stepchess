@@ -64,7 +64,7 @@ app.get("/version.json", (_, res) => res.json({ version: packageInfo.version, ap
 app.post("/api/fuz/verify", (req, res) => {
   const supplied = String(req.body?.code || "").trim().toUpperCase();
   const configured = String(process.env.FUZ_PROMO_CODE || "").trim().toUpperCase();
-  const accepted = configured ? [configured] : ["FUZ", "FUZZ"];
+  const accepted = [...new Set([configured, "FUZ", "FUZZ"].filter(Boolean))];
   const valid = accepted.some(code => {
     const a = Buffer.from(supplied), b = Buffer.from(code);
     return a.length === b.length && crypto.timingSafeEqual(a, b);
