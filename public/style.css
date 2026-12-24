@@ -412,3 +412,8 @@ button,input,select{font-family:inherit}
 .piece.white .piece-glyph{-webkit-text-stroke:.7px #57534a!important;color:#f5f1e5!important;font-weight:400!important;filter:none!important}
 .piece.black:after,.piece.white:after{content:none!important;display:none!important}
 .piece.moving{filter:none!important}
+
+/* 1.3.50 — use actual generated SVG portraits; avoid broken/truncated WebP atlas */
+.bot-face.has-portrait,.dialogue-avatar.has-portrait{overflow:hidden!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;background:#202722!important;background-image:none!important}
+.bot-face.has-portrait .portrait-image,.dialogue-avatar.has-portrait .portrait-image{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center bottom!important;image-rendering:auto!important}
+.bot-face.has-portrait:before,.bot-face.has-portrait:after,.dialogue-avatar.has-portrait:before,.dialogue-avatar.has-portrait:after{display:none!important;content:none!important}
