@@ -579,3 +579,10 @@ body[data-style="holo"] .piece{color:#8df4ff!important;text-shadow:0 0 5px #32d9
 .sc-profile-avatar{width:92px;height:92px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#303a48;color:#edf1f7;font:800 22px Manrope;border:2px solid #68778b}
 .sc-profile-avatar img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%}
 .sc-profile-title{color:var(--accent);font:10px 'DM Mono';letter-spacing:1px;text-transform:uppercase}
+
+/* Extra FUZ finisher cosmetics */
+.fatality[data-effect="ruby"] .fatality-card{box-shadow:0 0 55px #ff5d8f99!important;border-color:#ff5d8f!important}
+.fatality[data-effect="void"] .fatality-card{box-shadow:0 0 60px #8c68ff99!important;border-color:#8c68ff!important}
+.fatality[data-effect="pulse"] .fatality-card{box-shadow:0 0 55px #53e6ff99!important;border-color:#53e6ff!important;animation:scChampionIn .65s ease both}
+.fatality[data-effect="silver"] .fatality-card{box-shadow:0 0 55px #e6edf799!important;border-color:#e6edf7!important}
+.fatality[data-effect="glitch"] .fatality-card{box-shadow:0 0 55px #c18aff99!important;border-color:#c18aff!important;text-shadow:2px 0 #53e6ff,-2px 0 #ff5d8f}
