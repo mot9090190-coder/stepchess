@@ -98,20 +98,27 @@ function getProfile(){return {name:playerName,color:pieceColor,board:boardTheme,
 function updatePiecePreview(){const p=$("pieceStylePreview");if(p){p.dataset.style=pieceStyle;p.innerHTML="<span class=\"preview-piece\">♜　♞　♝　♛　♚　♟</span><small>ПРЕДПРОСМОТР · "+pieceStyle.toUpperCase()+"</small>";}}function loadProfileUI(){$("profileName").value=playerName;$("pieceStyle").value=pieceStyle;document.querySelectorAll(".swatch").forEach(x=>x.classList.toggle("selected",x.dataset.color===pieceColor));document.querySelectorAll(".board-theme").forEach(x=>x.classList.toggle("selected",x.dataset.board===boardTheme));updatePiecePreview()}
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{pieceColor=b.dataset.color;localStorage.setItem("sc-color",pieceColor);loadProfileUI();applyTheme();render()});document.querySelectorAll(".board-theme").forEach(b=>b.onclick=()=>{boardTheme=b.dataset.board;localStorage.setItem("sc-board",boardTheme);loadProfileUI();applyTheme();render()});$("pieceStyle").onchange=()=>{pieceStyle=$("pieceStyle").value;localStorage.setItem("sc-style",pieceStyle);applyTheme();updatePiecePreview();render()};$("saveProfile").onclick=()=>{playerName=$("profileName").value.trim()||"Игрок";pieceStyle=$("pieceStyle").value;applyTheme();updatePiecePreview();render();["sc-name","sc-color","sc-board","sc-style"].forEach((k,i)=>localStorage.setItem(k,[playerName,pieceColor,boardTheme,pieceStyle][i]));toast("Профиль сохранён");if(online&&roomCode)socket.emit("profile:update",{code:roomCode,profile:getProfile()});back()};
 function applyBotPortrait(face,id){
- const name=bots.find(x=>x[0]===id)?.[1]||id;
- const order=["anand","barret","batman","capablanca","carlsen","caruana","chico","doom","fischer","gojo","ishowspeed","jane","kai","kardashian","kasparov","kim","l","lucifer","messi","nakamura","parrot","pep","polgar","robin","ronaldo","ryuk","superman","tal","trump"];
- const slot=order.indexOf(id);
+ const bot=bots.find(x=>x[0]===id);
+ const name=bot?.[1]||id;
+ const slot=bots.findIndex(x=>x[0]===id);
  face.querySelector(".portrait-image")?.remove();
  face.querySelector("b")?.remove();
+ face.querySelector("i")?.remove();
+ face.textContent="";
  if(slot>=0){
   const col=slot%6,row=Math.floor(slot/6);
-  face.style.setProperty("background-image",'url("/portraits-final.png?v=1.3.46")',"important");
+  face.style.setProperty("background-image",'url("/portraits-final.png?v=1.3.47")',"important");
   face.style.setProperty("background-repeat","no-repeat","important");
   face.style.setProperty("background-size","600% 500%","important");
   face.style.setProperty("background-position",(col/5*100)+"% "+(row/4*100)+"%","important");
   face.classList.add("has-portrait");
   face.classList.remove("generated","portrait-fallback");
- }else{face.style.backgroundImage="none";face.textContent=name.slice(0,2);face.classList.add("portrait-fallback")}
+ }else{
+  face.style.setProperty("background-image","none","important");
+  face.textContent=name.slice(0,2);
+  face.classList.add("portrait-fallback");
+  face.classList.remove("has-portrait");
+ }
  face.style.setProperty("background-color","transparent","important");
  face.style.setProperty("filter","none","important");
  face.title="Портрет: "+name;
