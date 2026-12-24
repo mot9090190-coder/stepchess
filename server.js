@@ -26,7 +26,13 @@ function armRoomClock(code, room) {
 const packageInfo = require("./package.json");
 
 app.use(express.json({ limit: "10kb" }));
-app.use((req, res, next) => {\n  if (req.path === "/" || req.path.endsWith(".html")) res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");\n  else if (/\\.(js|css|json|wasm)$/.test(req.path)) res.setHeader("Cache-Control", "no-cache, must-revalidate");\n  next();\n});\n\napp.use(express.static(path.join(__dirname, "public"), {
+app.use((req, res, next) => {
+  if (req.path === "/" || req.path.endsWith(".html")) res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  else if (/\\.(js|css|json|wasm)$/.test(req.path)) res.setHeader("Cache-Control", "no-cache, must-revalidate");
+  next();
+});
+
+app.use(express.static(path.join(__dirname, "public"), {
   setHeaders(res, filePath) {
     if (filePath.endsWith(".wasm")) res.setHeader("Content-Type", "application/wasm");
     if (filePath.endsWith(".js")) res.setHeader("Content-Type", "text/javascript; charset=utf-8");
