@@ -430,3 +430,40 @@ body[data-board="classic"] .sq.dark{background:#85837f!important}
 .move-badge{position:absolute;z-index:5;right:1px;top:1px;min-width:17px;height:17px;padding:0 3px;border-radius:9px;display:grid;place-items:center;font:700 10px/1 system-ui;background:#f4e7c8;color:#27231c;border:1px solid #4b4030;box-shadow:0 2px 5px #0007;pointer-events:none}
 .move-badge.bad{background:#f2c5b8;color:#541d18}
 .analysis-table .quality-icon{font-size:17px}
+
+/* 1.3.52 — dark graphite / winter-blue interface skins */
+.ui-themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ui-theme{display:grid;gap:6px;text-align:left;padding:9px;border:1px solid #41464e;border-radius:9px;background:#202329;color:#e4e7ed;cursor:pointer}
+.ui-theme.selected{border-color:#aab4c2;box-shadow:0 0 0 1px #aab4c244}
+.theme-preview{height:42px;border-radius:5px;display:block;border:1px solid #59616c}
+.theme-preview.graphite{background:linear-gradient(135deg,#11151b 50%,#46505b 50%)}
+.theme-preview.winter{background:linear-gradient(135deg,#0b1424 50%,#244a72 50%)}
+.ui-theme b{font-size:11px}.ui-theme small{font-size:9px;color:#aab4c2}
+body[data-ui-theme="graphite"]{--bg:#101318;--line:#343b45;--text:#e4e7ed;--accent:#aeb8c6;--panel:#191e26;--muted:#9aa4b2}
+body[data-ui-theme="winter"]{--bg:#091321;--line:#263d59;--text:#e3edf8;--accent:#8fc8f2;--panel:#101e30;--muted:#8eaac5}
+body[data-ui-theme="graphite"] .game-screen,body[data-ui-theme="graphite"] .screen{background-color:#101318}
+body[data-ui-theme="winter"] .game-screen,body[data-ui-theme="winter"] .screen{background-color:#091321}
+body[data-ui-theme="graphite"] .player-line,body[data-ui-theme="graphite"] .side-panel,body[data-ui-theme="graphite"] .bot-dialogue,body[data-ui-theme="graphite"] .board-frame,body[data-ui-theme="graphite"] .game-actions button,body[data-ui-theme="graphite"] .outline-btn{background:#1a2029!important;border-color:#39424e!important;color:#e2e6ed!important}
+body[data-ui-theme="winter"] .player-line,body[data-ui-theme="winter"] .side-panel,body[data-ui-theme="winter"] .bot-dialogue,body[data-ui-theme="winter"] .board-frame,body[data-ui-theme="winter"] .game-actions button,body[data-ui-theme="winter"] .outline-btn{background:#101f32!important;border-color:#2a4768!important;color:#e2efff!important}
+body[data-ui-theme="graphite"] .player-token,body[data-ui-theme="winter"] .player-token,body[data-ui-theme="graphite"] .player-token.self,body[data-ui-theme="winter"] .player-token.self{background:#303a48!important;color:#edf1f7!important}
+body[data-ui-theme="graphite"] .sq.light{background:#c5cbd2!important}body[data-ui-theme="graphite"] .sq.dark{background:#596574!important}
+body[data-ui-theme="winter"] .sq.light{background:#b8cde0!important}body[data-ui-theme="winter"] .sq.dark{background:#345579!important}
+body[data-ui-theme="graphite"] .sq.selected,body[data-ui-theme="winter"] .sq.selected{background:#8298b0!important}
+body[data-ui-theme="graphite"] .sq.last{background:#a0a9b3!important}body[data-ui-theme="winter"] .sq.last{background:#6f9dc5!important}
+body[data-ui-theme="graphite"] .eval-track div{background:#4c5868!important}body[data-ui-theme="winter"] .eval-track div{background:#4d83b4!important}
+body[data-ui-theme="graphite"] .eval-horizontal i{background:#586879!important}body[data-ui-theme="winter"] .eval-horizontal i{background:#4c83b5!important}
+body[data-ui-theme="graphite"] .panel-head,body[data-ui-theme="winter"] .panel-head{color:#aab8c9!important}
+body[data-ui-theme="graphite"] button.solid-btn,body[data-ui-theme="winter"] button.solid-btn{background:#455466!important;border-color:#73849a!important;color:#f4f6fa!important}
+body[data-ui-theme="winter"] button.solid-btn{background:#24496d!important;border-color:#4c82b3!important}
+.move-badge{animation:moveBadgeIn .42s cubic-bezier(.2,.8,.2,1) both}
+.move-badge.brilliant{background:#d7e8ff;color:#142c4c;border-color:#7db4ed;box-shadow:0 0 12px #8fc8f2}
+.move-badge.best{background:#e5e9ef;color:#263342;border-color:#8797a9}
+.move-badge.excellent{background:#d5e6df;color:#1c4237}
+.move-badge.good{background:#e1e7ee;color:#34404e}
+.move-badge.inaccuracy{background:#e7dcbf;color:#59451d}
+.move-badge.mistake,.move-badge.blunder{background:#f2c7c7;color:#692222;border-color:#bc5555}
+.sq.tagged-blunder .piece,.sq.tagged-mistake .piece{animation:pieceAlarm .65s ease-in-out 2}
+.sq.tagged-brilliant .piece{animation:pieceBrilliant .75s ease-out 1}
+@keyframes moveBadgeIn{0%{opacity:0;transform:translate(8px,-8px) scale(.35)}70%{transform:translate(0,0) scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes pieceAlarm{0%,100%{filter:none}40%{filter:drop-shadow(0 0 8px #e34b4b) brightness(1.5)}}
+@keyframes pieceBrilliant{0%{filter:none}45%{filter:drop-shadow(0 0 9px #8fc8f2) brightness(1.35)}100%{filter:none}}
