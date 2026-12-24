@@ -107,12 +107,13 @@ $("avatarUpload")?.addEventListener("change",e=>{const f=e.target.files&&e.targe
 const botPortraitObserver=("IntersectionObserver" in window)?new IntersectionObserver(entries=>{entries.forEach(entry=>{if(!entry.isIntersecting)return;const face=entry.target,id=face.dataset.portraitId;if(id){botPortraitObserver.unobserve(face);loadBotPortrait(id,face)}})},{rootMargin:"180px 0px"}):null;
 function applyBotPortrait(face,id){
  const bot=bots.find(x=>x[0]===id),name=bot?.[1]||id;
- face.querySelector(".portrait-image")?.remove();face.querySelector("b")?.remove();face.querySelector("i")?.remove();face.textContent="";
+ face.querySelector(".portrait-image")?.remove();face.querySelector(".portrait-placeholder")?.remove();face.querySelector("b")?.remove();face.querySelector("i")?.remove();face.textContent="";
  face.style.removeProperty("background-image");face.style.removeProperty("background-size");face.style.removeProperty("background-position");face.style.removeProperty("background-repeat");
  const data=typeof window.stepPortraitData==="function"?window.stepPortraitData(id):null;
+ const placeholder=document.createElement("span");placeholder.className="portrait-placeholder";placeholder.textContent=name.split(" ").map(x=>x[0]).join("").slice(0,2);face.append(placeholder);
  const img=document.createElement("img");img.className="portrait-image";img.alt=name;img.decoding="async";img.loading=id===selectedBot?"eager":"lazy";img.fetchPriority=id===selectedBot?"high":"low";
- img.src=data?.src||(typeof window.stepPortrait==="function"?window.stepPortrait(id):"");
- img.onerror=()=>{img.remove();face.textContent=name.slice(0,2);face.classList.add("portrait-fallback");face.classList.remove("has-portrait","generated");};
+ img.onload=()=>placeholder.remove();img.src=data?.src||(typeof window.stepPortrait==="function"?window.stepPortrait(id):"");
+ img.onerror=()=>{img.remove();placeholder.remove();face.textContent=name.slice(0,2);face.classList.add("portrait-fallback");face.classList.remove("has-portrait","generated");};
  face.append(img);face.classList.add("has-portrait");face.classList.remove("generated","portrait-fallback");
  face.style.setProperty("filter","none","important");face.title="Портрет: "+name;
 }
