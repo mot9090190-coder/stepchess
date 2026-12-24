@@ -540,3 +540,5 @@ body[data-board="forest"] .sq.light,body[data-board="forest"] .sq.dark{filter:gr
 .sc-ach-icon,.sc-ach em,.sc-ach-head span,.sc-rewards label,.sc-reward-extra label{color:#c9b47f!important}
 
 .room-clock{margin-top:12px;padding:12px;border:1px solid #c9b47f55;border-radius:10px;background:#141820;color:#f0e5ca;font:700 18px "DM Mono",monospace;text-align:center;letter-spacing:1px}.room-clock.clock-low{color:#e58a82;border-color:#b94b4b}
+
+.bot-face .portrait-placeholder{position:absolute;inset:0;display:grid;place-items:center;z-index:1;background:linear-gradient(145deg,#343943,#171a20);color:#d9c69e;font:800 18px Manrope;letter-spacing:1px;pointer-events:none}.bot-face .portrait-image{z-index:2!important}
