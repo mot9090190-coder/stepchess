@@ -99,30 +99,12 @@ function updatePiecePreview(){const p=$("pieceStylePreview");if(p){p.dataset.sty
 document.querySelectorAll(".ui-theme").forEach(b=>b.onclick=()=>{uiTheme=b.dataset.uiTheme;localStorage.setItem("sc-ui-theme",uiTheme);loadProfileUI();applyTheme();render()});document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{pieceColor=b.dataset.color;localStorage.setItem("sc-color",pieceColor);loadProfileUI();applyTheme();render()});document.querySelectorAll(".board-theme").forEach(b=>b.onclick=()=>{boardTheme=b.dataset.board;localStorage.setItem("sc-board",boardTheme);loadProfileUI();applyTheme();render()});$("pieceStyle").onchange=()=>{pieceStyle=$("pieceStyle").value;localStorage.setItem("sc-style",pieceStyle);applyTheme();updatePiecePreview();render()};$("saveProfile").onclick=()=>{playerName=$("profileName").value.trim()||"Игрок";pieceStyle=$("pieceStyle").value;applyTheme();updatePiecePreview();render();["sc-name","sc-color","sc-board","sc-style"].forEach((k,i)=>localStorage.setItem(k,[playerName,pieceColor,boardTheme,pieceStyle][i]));toast("Профиль сохранён");if(online&&roomCode)socket.emit("profile:update",{code:roomCode,profile:getProfile()});back()};
 function applyBotPortrait(face,id){
  const bot=bots.find(x=>x[0]===id),name=bot?.[1]||id;
- const slots={anand:0,barret:1,batman:2,capablanca:3,carlsen:4,caruana:5,chico:6,doom:7,fischer:8,gojo:9,ishowspeed:10,jane:11,jason:12,joker:13,kai:14,kardashian:15,kasparov:16,kim:17,l:18,light:19,lucifer:20,messi:21,nakamura:22,parrot:23,pep:24,polgar:25,robin:27,ronaldo:28,ryuk:29};
- const index=slots[id],legacySlots={trump:6,superman:14,tal:18},legacyIndex=legacySlots[id];
  face.querySelector(".portrait-image")?.remove();face.querySelector("b")?.remove();face.querySelector("i")?.remove();face.textContent="";
- if(Number.isInteger(index)){
-  const col=index%6,row=Math.floor(index/6);
-  face.style.setProperty("background-image",'url("/portraits-user-atlas.webp?v=1.3.53")',"important");
-  face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size","600% 600%","important");
-  face.style.setProperty("background-position",(col*20)+"% "+(row*24)+"%","important");
-  face.style.setProperty("background-color","transparent","important");
-  face.classList.add("has-portrait");face.classList.remove("generated","portrait-fallback");
- }else if(Number.isInteger(legacyIndex)){
-  const col=legacyIndex%6,row=Math.floor(legacyIndex/6);
-  face.style.setProperty("background-image",'url("/portraits-final.png?v=1.3.54")',"important");
-  face.style.setProperty("background-repeat","no-repeat","important");
-  face.style.setProperty("background-size","600% 500%","important");
-  face.style.setProperty("background-position",(col/5*100)+"% "+(row/4*100)+"%","important");
-  face.style.setProperty("background-color","transparent","important");
-  face.classList.add("has-portrait");face.classList.remove("generated","portrait-fallback");
- }else{
-  face.style.setProperty("background-image","none","important");
-  face.textContent=name.slice(0,2);
-  face.classList.add("portrait-fallback");face.classList.remove("has-portrait");
- }
+ face.style.removeProperty("background-image");face.style.removeProperty("background-size");face.style.removeProperty("background-position");face.style.removeProperty("background-repeat");
+ if(typeof window.stepPortrait==="function"){
+  const img=document.createElement("img");img.className="portrait-image";img.alt=name;img.decoding="async";img.loading="lazy";img.src=window.stepPortrait(id);face.append(img);
+  face.classList.add("has-portrait","generated");face.classList.remove("portrait-fallback");
+ }else{face.textContent=name.slice(0,2);face.classList.add("portrait-fallback");face.classList.remove("has-portrait","generated");}
  face.style.setProperty("filter","none","important");face.title="Портрет: "+name;
 }
 function loadBotPortrait(id,face){applyBotPortrait(face,id);}
