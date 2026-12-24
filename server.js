@@ -9,6 +9,20 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 const rooms = new Map();
+function armRoomClock(code, room) {
+  clearTimeout(room.clockTimer);
+  const clock = room.clock;
+  if (!clock || !clock.enabled || !clock.active) return;
+  const deadline = (clock.lastTick || Date.now()) + clock.remaining[clock.turn];
+  room.clockTimer = setTimeout(() => {
+    if (rooms.get(code) !== room || !clock.active) return;
+    const left = clock.remaining[clock.turn] - (Date.now() - (clock.lastTick || Date.now()));
+    if (left <= 0) {
+      clock.active = false;
+      io.to(code).emit("game:finish", { result: "timeout", winner: clock.turn === "w" ? "b" : "w", loser: clock.turn });
+    } else armRoomClock(code, room);
+  }, Math.max(0, deadline - Date.now() + 15));
+}
 const packageInfo = require("./package.json");
 
 app.use(express.json({ limit: "10kb" }));
@@ -91,7 +105,7 @@ io.on("connection", socket => {
       profile: profile || {}
     });
     socket.join(code);
-    if(room.clock?.enabled&&!room.clock.active){room.clock.active=true;room.clock.lastTick=Date.now();}
+    if(room.clock?.enabled&&!room.clock.active){room.clock.active=true;room.clock.lastTick=Date.now();armRoomClock(code,room);}
     socket.emit("room:joined", {
       code,
       color: "b",
@@ -108,7 +122,7 @@ io.on("connection", socket => {
     io.to(code).emit("clock:state", room.clock);
   });
 
-  socket.on("game:finish", ({code,result,winner} = {}) => {const c=String(code||"").toUpperCase(),room=rooms.get(c);if(!room||!room.players.some(p=>p.id===socket.id))return;io.to(c).emit("game:finish",{result:String(result||"mate"),winner:winner==="w"?"w":winner==="b"?"b":null});});
+  socket.on("game:finish", ({code,result,winner} = {}) => {const c=String(code||"").toUpperCase(),room=rooms.get(c);if(!room||!room.players.some(p=>p.id===socket.id))return;clearTimeout(room.clockTimer);if(room.clock)room.clock.active=false;io.to(c).emit("game:finish",{result:String(result||"mate"),winner:winner==="w"?"w":winner==="b"?"b":null});});
 
   socket.on("profile:update", ({ code, profile } = {}) => {
     const room = rooms.get(String(code || "").toUpperCase());
@@ -126,6 +140,7 @@ io.on("connection", socket => {
     const room = rooms.get(code);
     if (!room) return;
     room.players = room.players.filter(p => p.id !== socket.id);
+    if(room.players.length<2&&room.clock){room.clock.active=false;clearTimeout(room.clockTimer);}
     socket.leave(code);
     if (!room.players.length) rooms.delete(code);
     else io.to(code).emit("room:players", {
@@ -138,7 +153,7 @@ io.on("connection", socket => {
     const room = rooms.get(normalizedCode);
     if (!room || !room.players.some(p => p.id === socket.id)) return;
     if (typeof fen !== "string" || fen.length > 120) return;
-    if(room.clock?.enabled&&room.clock.active){const mover=room.clock.turn,elapsed=Math.max(0,Date.now()-(room.clock.lastTick||Date.now()));room.clock.remaining[mover]-=elapsed;if(room.clock.remaining[mover]<=0){io.to(normalizedCode).emit("game:finish",{result:"timeout",winner:mover==="w"?"b":"w",loser:mover});return;}room.clock.remaining[mover]+=room.clock.incrementMs;room.clock.turn=fen.split(" ")[1]==="b"?"b":"w";room.clock.lastTick=Date.now();io.to(normalizedCode).emit("clock:state",room.clock);}
+    if(room.clock?.enabled&&room.clock.active){const mover=room.clock.turn,elapsed=Math.max(0,Date.now()-(room.clock.lastTick||Date.now()));room.clock.remaining[mover]-=elapsed;if(room.clock.remaining[mover]<=0){io.to(normalizedCode).emit("game:finish",{result:"timeout",winner:mover==="w"?"b":"w",loser:mover});return;}room.clock.remaining[mover]+=room.clock.incrementMs;room.clock.turn=fen.split(" ")[1]==="b"?"b":"w";room.clock.lastTick=Date.now();armRoomClock(normalizedCode,room);io.to(normalizedCode).emit("clock:state",room.clock);}
     room.fen = fen;
     socket.to(normalizedCode).emit("game:state", { fen, san: String(san || "").slice(0, 20) });
   });
@@ -146,6 +161,7 @@ io.on("connection", socket => {
   socket.on("disconnect", () => {
     for (const [code, room] of rooms) {
       room.players = room.players.filter(p => p.id !== socket.id);
+      if(room.players.length<2&&room.clock){room.clock.active=false;clearTimeout(room.clockTimer);}
       if (!room.players.length) rooms.delete(code);
       else io.to(code).emit("room:players", {
         players: room.players.map(p => ({ name: p.name, color: p.color, profile: p.profile }))
