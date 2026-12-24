@@ -242,6 +242,23 @@ function simulateTournamentMatch(match){
   watchdog();worker.postMessage("uci");
  });
 }
+
+function simulateTournamentFallback(match){
+ return new Promise(resolve=>{
+  const sim=new Chess();let plies=0;
+  const material=()=>sim.board().flat().reduce((n,p)=>n+(p?(p.type==="q"?9:p.type==="r"?5:p.type==="b"||p.type==="n"?3:p.type==="p"?1:0)*(p.color==="w"?1:-1):0),0);
+  const finish=()=>{const score=material();resolve({result:sim.in_checkmate()?(sim.turn()==="w"?"b":"a"):Math.abs(score)<1?"d":score>0?"a":"b",plies,pgn:sim.pgn(),fallback:true})};
+  const step=()=>{if(sim.game_over()||plies>=140){finish();return}const moves=sim.moves({verbose:true});if(!moves.length){finish();return}
+   let chosen=null,best=-Infinity;
+   for(const m of moves){sim.move(m);const score=(m.captured?(m.captured==="q"?9:m.captured==="r"?5:m.captured==="b"||m.captured==="n"?3:1):0)+(sim.in_check()?0.8:0)+(m.promotion?8:0)+Math.random()*1.1;sim.undo();if(score>best){best=score;chosen=m}}
+   if(!chosen){finish();return}sim.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||"q"});plies++;setTimeout(step,0)
+  };step()
+ })
+}
+async function runTournamentMatchSafe(match){
+ try{return await simulateTournamentMatch(match)}
+ catch(error){const result=await simulateTournamentFallback(match);result.fallbackReason=String(error&&error.message||error);return result}
+}
 async function runTournamentSimulations(){
  const t=tournamentState;if(!t||t.simulating)return;t.simulating=true;
  try{
@@ -254,7 +271,7 @@ async function runTournamentSimulations(){
      if(!a.bot||!b.bot)continue;
      const white=m.white??m.a,black=white===m.a?m.b:m.a;
      t.activeMatch=m;renderTournament();
-     const out=await simulateTournamentMatch({a:t.entrants[white],b:t.entrants[black]});
+     const out=await runTournamentMatchSafe({a:t.entrants[white],b:t.entrants[black]});
      const result=white===m.a?out.result:out.result==="a"?"b":out.result==="b"?"a":"d";
      t.results[m.id]=result;t.games=t.games||{};t.games[m.id]={...out,white:t.entrants[white].name,black:t.entrants[black].name};t.progress++;t.activeMatch=null;renderTournament();
     }
@@ -267,9 +284,9 @@ async function runTournamentSimulations(){
     for(const m of round){
      if(m.bye||t.results[m.id]||!m.a.bot||!m.b.bot)continue;
      t.activeMatch=m;renderTournament();
-     let out=await simulateTournamentMatch(m),winner=out.result,tiebreaks=[];
+     let out=await runTournamentMatchSafe(m),winner=out.result,tiebreaks=[];
      for(let n=0;winner==="d"&&n<3;n++){
-      const swapped=n%2===0,extra=await simulateTournamentMatch(swapped?{a:m.b,b:m.a}:{a:m.a,b:m.b});
+      const swapped=n%2===0,extra=await runTournamentMatchSafe(swapped?{a:m.b,b:m.a}:{a:m.a,b:m.b});
       tiebreaks.push(extra);
       if(extra.result!=="d")winner=swapped?(extra.result==="a"?"b":"a"):extra.result;
      }
@@ -328,7 +345,7 @@ function renderTournament(){
   body='<h3>Турнирная таблица</h3><table class="analysis-table"><thead><tr><th>Участник</th><th>О</th><th>В</th><th>Н</th><th>П</th></tr></thead><tbody>'+stats.map(p=>'<tr><td>'+p.name+'</td><td>'+p.pts+'</td><td>'+p.w+'</td><td>'+p.d+'</td><td>'+p.l+'</td></tr>').join("")+'</tbody></table><h3>Расписание туров</h3>'+rows;
  }else{
   body=t.rounds.map((round,ri)=>'<h3>'+(ri===t.currentRound?"Текущий раунд · ":"Раунд ")+(ri+1)+'</h3>'+round.map(m=>{if(m.bye)return'<div class="tournament-match"><b>'+m.a.name+'</b><span>Проход без игры</span></div>';const a=m.a,b=m.b;return'<div class="tournament-match"><span>'+a.name+' <small>vs</small> '+b.name+'</span><strong>'+status(m)+'</strong>'+playButton(m,a,b,ri===t.currentRound&&(!a.bot||!b.bot))+replay(m)+'</div>'}).join("")).join("");
-  if(t.champion)body+='<h3>Чемпион: '+t.champion.name+'</h3>';
+  if(t.champion){body+='<div class="sc-champion-scene"><small>STEP CHESS · ФИНАЛ</small><strong>♛ ЧЕМПИОН ♛</strong><b>'+t.champion.name+'</b><span>Турнир завершён · титул завоёван</span></div>';const st=scStats();if(!st.champions){st.champions=1;localStorage.setItem("sc-achievement-stats",JSON.stringify(st));if(typeof scRenderAchievements==="function")scRenderAchievements()}}
  }
  const done=Object.values(t.results).filter(v=>v==="a"||v==="b"||(t.format==="league"&&v==="d")).length;
  box.innerHTML='<div class="tournament-progress">Партии Stockfish · '+done+' / '+t.total+' завершено'+(t.simulating?' · симуляция идёт':'')+'</div>'+body+(t.errors?.length?'<p class="tournament-error">'+t.errors.map(x=>String(x)).join(" · ")+'</p><button class="outline-btn" id="retryTournamentSim">Повторить симуляцию</button>':"");
