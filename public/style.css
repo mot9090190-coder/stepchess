@@ -504,3 +504,26 @@ body[data-ui-theme="winter"] .menu-card,body[data-ui-theme="winter"] .bot-option
 .fatality[data-effect="gold"] .fatality-card{box-shadow:0 0 55px #e8c66b66!important}.fatality[data-effect="ice"] .fatality-card{box-shadow:0 0 55px #78c9ff77!important;border-color:#8fc8f2!important}.fatality[data-effect="neon"] .fatality-card{box-shadow:0 0 55px #c18aff88!important;border-color:#c18aff!important}
 
 .sc-reward-extra{display:grid;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.sc-reward-extra label{font:9px 'DM Mono';letter-spacing:1px;color:#aab4c2}.sc-reward-extra select{width:100%;max-width:320px;padding:10px;border-radius:8px;border:1px solid var(--line);background:#171c24;color:var(--text)}
+
+/* STEP CHESS neutral graphite skin: remove legacy green surfaces */
+:root{--bg:#111318!important;--line:#353943!important;--text:#eceef2!important;--accent:#c9b47f!important}
+body{background:radial-gradient(ellipse at 50% 0%,#292b32 0%,#191b21 42%,#0e1015 100%)!important;color:#eceef2!important}
+.bg-portraits{opacity:.12!important}
+.app-version,.menu-item,.choice,.custom-group,.profile-card,.side-panel,.panel,.game-summary,.sc-achievements,.sc-match-archive,.tournament-results,.bot-option,.bot-dialogue,.draw-prompt-card{background-color:#1b1e25!important;border-color:#3b404b!important;color:#eceef2!important}
+.menu-item.primary,.solid-btn,.tournament-play{background:linear-gradient(120deg,#d3bd8c,#a88b59)!important;color:#17181d!important;border-color:#e0cca0!important}
+.menu-item.selected,.bot-option.selected,.board-theme.selected,.swatch.selected{border-color:#c9b47f!important;box-shadow:0 0 0 1px #c9b47f33!important}
+button,.outline-btn{accent-color:#c9b47f}
+.sc-replay-overlay{position:fixed;inset:0;z-index:12000;background:#080a0eeF;display:grid;place-items:center;padding:14px}
+.sc-replay-card{width:min(560px,100%);max-height:92vh;overflow:auto;padding:16px;border:1px solid #62563f;border-radius:16px;background:#191c23;color:#eceef2}
+.sc-replay-card header,.sc-replay-controls,.sc-archive-head,.sc-archive-item{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sc-replay-card header small,.sc-archive-item small{display:block;color:#aeb4bf;font-size:10px;margin-top:4px}
+.sc-replay-meta,.sc-replay-current{padding:10px 0;color:#c9b47f;font-size:12px}
+.sc-replay-board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:min(100%,440px);margin:10px auto;border:4px solid #71664f}
+.sc-replay-square{display:grid;place-items:center;aspect-ratio:1;font-size:clamp(18px,6vw,38px)}
+.sc-replay-square.light{background:#d8d0bd}.sc-replay-square.dark{background:#7e827f}
+.sc-replay-controls button,.sc-archive-item button,.sc-backup-tools button,.sc-import-label{padding:9px 12px;border:1px solid #75684e;border-radius:8px;background:#272b33;color:#eee}
+.sc-replay-controls button:disabled{opacity:.35}
+.sc-replay-list{margin-top:12px;padding:10px;background:#11141a;border-radius:8px;font-size:11px;line-height:1.9;max-height:130px;overflow:auto}
+.sc-archive-item{padding:12px 0;border-bottom:1px solid #363b45}.sc-archive-item>div{min-width:0}.sc-archive-item b{font-size:12px}
+.sc-archive-head{font:11px "DM Mono";margin-bottom:10px}.sc-archive-head span{color:#c9b47f}
+.sc-backup-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 28px}.sc-import-label{display:inline-flex;align-items:center;cursor:pointer}.sc-import-label input{display:none}
