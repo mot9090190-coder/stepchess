@@ -156,7 +156,7 @@ function showFatality(){
  }else{const mark=document.createElement("div");mark.className="local-finish-mark";mark.textContent=mate?"♚":"½";scene.append(mark)}
  overlay.classList.remove("fatality-play");void overlay.offsetWidth;overlay.classList.add("fatality-play");
 }
-function showManualResult(title,line){window.__scManualResult={title,line};if(typeof scSaveCompletedGame==="function")scSaveCompletedGame();fatalityTriggered=true;$("fatalityKicker").textContent="MATCH RESULT";$("fatalityTitle").textContent=title;$("fatalityLine").textContent=line;$("fatality").dataset.bot=selectedBot;$("fatality").dataset.effect=localStorage.getItem("sc-finish-effect")||"default";$("fatalityPortrait").className="fatality-portrait";if(mode==="bot")applyBotPortrait($("fatalityPortrait"),selectedBot);$("fatalityScene").innerHTML="";$("fatality").classList.remove("hidden","fatality-play");void $("fatality").offsetWidth;$("fatality").classList.add("fatality-play")}
+function showManualResult(title,line){window.__scManualResult={title,line};if(typeof scSaveCompletedGame==="function")scSaveCompletedGame();if(tournamentActiveMatch){try{finishTournamentPlayerMatch()}catch(e){console.error("Tournament manual finish:",e);toast("Не удалось завершить турнирный матч")}}fatalityTriggered=true;$("fatalityKicker").textContent="MATCH RESULT";$("fatalityTitle").textContent=title;$("fatalityLine").textContent=line;$("fatality").dataset.bot=selectedBot;$("fatality").dataset.effect=localStorage.getItem("sc-finish-effect")||"default";$("fatalityPortrait").className="fatality-portrait";if(mode==="bot")applyBotPortrait($("fatalityPortrait"),selectedBot);$("fatalityScene").innerHTML="";$("fatality").classList.remove("hidden","fatality-play");void $("fatality").offsetWidth;$("fatality").classList.add("fatality-play")}
 function updateStatus(){
  const over=game.game_over();
  if(over&&typeof scTrackGame==="function"){try{scTrackGame()}catch(e){console.error("Achievement tracking:",e)}}
@@ -437,8 +437,8 @@ function playTournamentMatch(matchId){
 function finishTournamentPlayerMatch(){
  const active=tournamentActiveMatch;if(!active||active.completed||!tournamentState)return;
  active.completed=true;
- const playerWon=game.in_checkmate()&&game.turn()==="b";
- const draw=game.is_draw()||(!game.in_checkmate()&&game.game_over());
+ const manual=window.__scManualResult;const playerWon=!manual&&game.in_checkmate()&&game.turn()==="b";
+ const draw=!!(manual&&String(manual.title).includes("DRAW"))||game.is_draw()||(!game.in_checkmate()&&game.game_over());
  let score=draw?"d":playerWon?"a":"b";
  if(!active.humanIsA)score=score==="a"?"b":score==="b"?"a":"d";
  const t=tournamentState;
