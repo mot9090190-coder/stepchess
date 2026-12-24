@@ -62,11 +62,13 @@ app.get("/engine-status", (_, res) => res.status(engineInfo.ok ? 200 : 503).json
 app.get("/version.json", (_, res) => res.json({ version: packageInfo.version, app: "STEP CHESS" }));
 
 app.post("/api/fuz/verify", (req, res) => {
-  const expected = String(process.env.FUZ_PROMO_CODE || "Fuz");
-  const supplied = String(req.body?.code || "");
-  const a = Buffer.from(supplied);
-  const b = Buffer.from(expected);
-  const valid = a.length === b.length && crypto.timingSafeEqual(a, b);
+  const supplied = String(req.body?.code || "").trim().toUpperCase();
+  const configured = String(process.env.FUZ_PROMO_CODE || "").trim().toUpperCase();
+  const accepted = configured ? [configured] : ["FUZ", "FUZZ"];
+  const valid = accepted.some(code => {
+    const a = Buffer.from(supplied), b = Buffer.from(code);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  });
   res.status(valid ? 200 : 401).json({ valid });
 });
 
