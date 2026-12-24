@@ -467,3 +467,14 @@ body[data-ui-theme="winter"] button.solid-btn{background:#24496d!important;borde
 @keyframes moveBadgeIn{0%{opacity:0;transform:translate(8px,-8px) scale(.35)}70%{transform:translate(0,0) scale(1.15)}100%{opacity:1;transform:scale(1)}}
 @keyframes pieceAlarm{0%,100%{filter:none}40%{filter:drop-shadow(0 0 8px #e34b4b) brightness(1.5)}}
 @keyframes pieceBrilliant{0%{filter:none}45%{filter:drop-shadow(0 0 9px #8fc8f2) brightness(1.35)}100%{filter:none}}
+
+/* 1.3.53 — use the user's portrait atlas, not generated lookalike SVGs */
+.bot-face.has-portrait,.dialogue-avatar.has-portrait,.fatality-portrait.has-portrait{background-repeat:no-repeat!important;background-color:transparent!important;background-blend-mode:normal!important;filter:none!important}
+.bot-face.has-portrait:before,.bot-face.has-portrait:after,.dialogue-avatar.has-portrait:before,.dialogue-avatar.has-portrait:after{display:none!important;content:none!important}
+.bot-face.has-portrait b,.bot-face.has-portrait i,.dialogue-avatar.has-portrait b{display:none!important}
+body[data-ui-theme="graphite"] header,body[data-ui-theme="graphite"] .home-hero,body[data-ui-theme="graphite"] .home-panel,body[data-ui-theme="graphite"] .menu-card,body[data-ui-theme="graphite"] .sub-screen,body[data-ui-theme="graphite"] .custom-group{background-color:#171c24!important;border-color:#39424e!important}
+body[data-ui-theme="winter"] header,body[data-ui-theme="winter"] .home-hero,body[data-ui-theme="winter"] .home-panel,body[data-ui-theme="winter"] .menu-card,body[data-ui-theme="winter"] .sub-screen,body[data-ui-theme="winter"] .custom-group{background-color:#0e1b2c!important;border-color:#2a4768!important}
+body[data-ui-theme="graphite"] .screen h1,body[data-ui-theme="graphite"] .screen h2,body[data-ui-theme="graphite"] .screen h3{color:#e5e9f0}
+body[data-ui-theme="winter"] .screen h1,body[data-ui-theme="winter"] .screen h2,body[data-ui-theme="winter"] .screen h3{color:#e2efff}
+body[data-ui-theme="graphite"] .menu-card,body[data-ui-theme="graphite"] .bot-option,body[data-ui-theme="graphite"] .tournament-results{background:#1a2029!important;border-color:#3a4553!important;color:#e2e7ef!important}
+body[data-ui-theme="winter"] .menu-card,body[data-ui-theme="winter"] .bot-option,body[data-ui-theme="winter"] .tournament-results{background:#102138!important;border-color:#2c4b6c!important;color:#e2efff!important}
