@@ -555,3 +555,19 @@ body[data-board="forest"] .sq.light,body[data-board="forest"] .sq.dark{filter:gr
 #profileQuick>*{position:relative!important;z-index:5!important;pointer-events:none}
 #profileQuick .profile-mini-image{display:block!important;opacity:1!important;visibility:visible!important}
 #profileQuick .profile-mini-fallback{display:grid!important;opacity:1!important;visibility:visible!important}
+
+/* STEP CHESS 1.3.68 */
+.player-token{overflow:hidden;display:grid;place-items:center;flex:0 0 38px;cursor:pointer}
+.player-token .portrait-image,.player-token .player-avatar-image{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.player-token.has-avatar{font-size:0}
+body[data-style="nebula"] .piece{color:#c7a4ff!important;text-shadow:0 0 7px #8b5cf6,0 0 16px #4f46e5;-webkit-text-stroke:1px #e6d5ff}
+body[data-style="royal"] .piece{color:#f0cf79!important;text-shadow:0 2px 2px #251600,0 0 8px #d5a93a;-webkit-text-stroke:1px #fff0b8}
+body[data-style="holo"] .piece{color:#8df4ff!important;text-shadow:0 0 5px #32d9ff,0 0 13px #b35cff;-webkit-text-stroke:1px #e7ffff;filter:drop-shadow(0 0 5px #53dfff)}
+.sc-rating-card{display:grid;gap:7px;padding:16px;margin:12px 0 18px;border:1px solid var(--line);border-radius:10px;background:#171d17}
+.sc-rating-card b{font:9px 'DM Mono';letter-spacing:1.3px;color:#9ca997}
+.sc-rating-card strong{font:700 24px Manrope;color:var(--accent)}
+.sc-rating-card small{color:#899587;font-size:10px;line-height:1.5}
+.sc-profile-viewer{width:min(92vw,390px);margin:auto;padding:22px;border:1px solid #53614d;border-radius:14px;background:#171d17;color:#edf2e8;display:grid;gap:12px}
+.sc-profile-viewer img{width:88px;height:88px;object-fit:cover;border-radius:50%}
+.sc-profile-viewer h3{margin:0;font-size:20px}.sc-profile-viewer p{color:#aab5a3;font-size:12px;line-height:1.6}
+.sc-profile-viewer button{padding:11px;border:1px solid #53614d;border-radius:8px;background:#232d22;color:#fff}
