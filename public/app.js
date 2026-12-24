@@ -101,16 +101,7 @@ function applyBotPortrait(face,id){
  const bot=bots.find(x=>x[0]===id),name=bot?.[1]||id;
  face.querySelector(".portrait-image")?.remove();face.querySelector("b")?.remove();face.querySelector("i")?.remove();face.textContent="";
  face.style.removeProperty("background-image");face.style.removeProperty("background-size");face.style.removeProperty("background-position");face.style.removeProperty("background-repeat");
- const data=typeof window.stepPortraitData==="function"?window.stepPortraitData(id):null;
- if(data){
-  const tile=document.createElement("div");tile.className="portrait-image portrait-tile";tile.setAttribute("role","img");tile.setAttribute("aria-label",name);
-  const col=data.index%data.columns,row=Math.floor(data.index/data.columns);
-  tile.style.backgroundImage="url('"+data.src+"')";
-  tile.style.backgroundSize=(data.columns*100)+"% "+(data.rows*100)+"%";
-  tile.style.backgroundPosition=(col/(data.columns-1)*100)+"% "+(row/(data.rows-1)*100)+"%";
-  tile.addEventListener("error",()=>{}, {once:true});face.append(tile);
-  face.classList.add("has-portrait");face.classList.remove("portrait-fallback","generated");
- }else if(typeof window.stepPortrait==="function"){
+ if(typeof window.stepPortrait==="function"){
   const img=document.createElement("img");img.className="portrait-image";img.alt=name;img.decoding="async";img.loading="lazy";img.src=window.stepPortrait(id);face.append(img);
   face.classList.add("has-portrait","generated");face.classList.remove("portrait-fallback");
  }else{face.textContent=name.slice(0,2);face.classList.add("portrait-fallback");face.classList.remove("has-portrait","generated");}
