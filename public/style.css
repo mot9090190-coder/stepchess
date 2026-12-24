@@ -571,3 +571,11 @@ body[data-style="holo"] .piece{color:#8df4ff!important;text-shadow:0 0 5px #32d9
 .sc-profile-viewer img{width:88px;height:88px;object-fit:cover;border-radius:50%}
 .sc-profile-viewer h3{margin:0;font-size:20px}.sc-profile-viewer p{color:#aab5a3;font-size:12px;line-height:1.6}
 .sc-profile-viewer button{padding:11px;border:1px solid #53614d;border-radius:8px;background:#232d22;color:#fff}
+
+/* Match portraits and friend profile cards */
+.player-token.has-portrait{position:relative;isolation:isolate;background:#202833!important}
+.player-token.has-portrait .portrait-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 24%!important;border-radius:inherit!important;z-index:2!important;display:block!important}
+.player-token.has-portrait .portrait-placeholder{position:relative;z-index:1;font:700 10px 'DM Mono';color:#e9edf4}
+.sc-profile-avatar{width:92px;height:92px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#303a48;color:#edf1f7;font:800 22px Manrope;border:2px solid #68778b}
+.sc-profile-avatar img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%}
+.sc-profile-title{color:var(--accent);font:10px 'DM Mono';letter-spacing:1px;text-transform:uppercase}
