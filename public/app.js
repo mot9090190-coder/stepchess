@@ -239,7 +239,7 @@ function loadEngine(){
      resolve();
     }
     if(msg.startsWith("info ")&&msg.includes(" score ")){
-     const cp=msg.match(/score cp (-?\\d+)/),mate=msg.match(/score mate (-?\\d+)/);
+     const cp=msg.match(/score cp (-?\d+)/),mate=msg.match(/score mate (-?\d+)/);
      if(cp)setEval(Number(cp[1])/100*(game.turn()==="w"?1:-1));
      else if(mate)setEval(Number(mate[1])*10);
     }
