@@ -527,3 +527,14 @@ button,.outline-btn{accent-color:#c9b47f}
 .sc-archive-item{padding:12px 0;border-bottom:1px solid #363b45}.sc-archive-item>div{min-width:0}.sc-archive-item b{font-size:12px}
 .sc-archive-head{font:11px "DM Mono";margin-bottom:10px}.sc-archive-head span{color:#c9b47f}
 .sc-backup-tools{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 28px}.sc-import-label{display:inline-flex;align-items:center;cursor:pointer}.sc-import-label input{display:none}
+
+/* Neutralize legacy green / lime UI surfaces */
+:root{--bg:#111318!important;--line:#353943!important;--text:#eceef2!important;--accent:#c9b47f!important}
+body{background:radial-gradient(ellipse at 50% 0%,#292b32 0%,#191b21 42%,#0e1015 100%)!important;color:#eceef2!important}
+body:before{opacity:0!important}
+.menu-item,.menu-item:hover,.home-screen h1 em,.eyebrow,.brand>span:last-child>span,.brand-mark,.online-dot,.profile-mini,.home-foot,.menu-item.primary,.choice.selected,.solid-btn,.tournament-play{background-color:#1b1e25!important;border-color:#3b404b!important;color:#eceef2!important;box-shadow:none!important}
+.menu-item.primary,.solid-btn,.tournament-play{background:linear-gradient(120deg,#d3bd8c,#a88b59)!important;color:#17181d!important;border-color:#e0cca0!important}
+.online-dot{background:#aeb8c6!important;box-shadow:none!important}
+body[data-board="forest"] .sq.light,body[data-board="forest"] .sq.dark{filter:grayscale(.82) saturate(.18)}
+.sc-ach.unlocked{border-color:#c9b47f66!important;background:#c9b47f0b!important}
+.sc-ach-icon,.sc-ach em,.sc-ach-head span,.sc-rewards label,.sc-reward-extra label{color:#c9b47f!important}
