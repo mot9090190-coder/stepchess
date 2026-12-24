@@ -482,3 +482,10 @@ body[data-ui-theme="winter"] .menu-card,body[data-ui-theme="winter"] .bot-option
 .sq.mate-king{position:relative;z-index:2;outline:3px solid #ff5b63;outline-offset:-4px;animation:scMatePulse .85s ease-in-out infinite alternate;box-shadow:inset 0 0 28px #ff273d99,0 0 24px #ff263d88}
 @keyframes scMatePulse{from{filter:brightness(1);box-shadow:inset 0 0 14px #ff273d77,0 0 8px #ff263d55}to{filter:brightness(1.45);box-shadow:inset 0 0 36px #ff273dcc,0 0 30px #ff263dcc}}
 .sc-achievements{margin:30px 0 50px;padding:22px;border:1px solid var(--line);border-radius:18px;background:#111713cc}.sc-ach-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:16px;font:11px 'DM Mono';letter-spacing:1px}.sc-ach-head span{color:var(--accent)}.sc-ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px}.sc-ach{min-height:112px;padding:12px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff05;display:flex;flex-direction:column;gap:5px;opacity:.58}.sc-ach.unlocked{opacity:1;border-color:#d8f27b66;background:#d8f27b0b}.sc-ach-icon{color:var(--accent);font-size:18px}.sc-ach b{font-size:12px}.sc-ach small{font-size:10px;color:#9ba596;line-height:1.4}.sc-ach em{margin-top:auto;font:9px 'DM Mono';font-style:normal;color:var(--accent)}
+
+.sc-champion-scene{margin:24px 0;padding:30px 18px;text-align:center;border:1px solid #d8f27b88;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#d8f27b22,#111713 72%);display:grid;gap:10px;animation:scChampionIn .8s ease both}
+.sc-champion-scene small{font:10px 'DM Mono';letter-spacing:3px;color:var(--accent)}
+.sc-champion-scene strong{font-size:clamp(25px,6vw,42px);letter-spacing:2px;color:var(--accent);text-shadow:0 0 24px #d8f27b66}
+.sc-champion-scene b{font-size:clamp(22px,5vw,34px)}
+.sc-champion-scene span{font-size:12px;color:#aeb6a7}
+@keyframes scChampionIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
