@@ -586,3 +586,10 @@ body[data-style="holo"] .piece{color:#8df4ff!important;text-shadow:0 0 5px #32d9
 .fatality[data-effect="pulse"] .fatality-card{box-shadow:0 0 55px #53e6ff99!important;border-color:#53e6ff!important;animation:scChampionIn .65s ease both}
 .fatality[data-effect="silver"] .fatality-card{box-shadow:0 0 55px #e6edf799!important;border-color:#e6edf7!important}
 .fatality[data-effect="glitch"] .fatality-card{box-shadow:0 0 55px #c18aff99!important;border-color:#c18aff!important;text-shadow:2px 0 #53e6ff,-2px 0 #ff5d8f}
+
+/* STEP CHESS 1.3.72 premium figure finishes */
+body[data-style="obsidian"] .piece-glyph{color:#aab0c2;text-shadow:0 0 7px #8993ad,0 2px 2px #000}
+body[data-style="inferno"] .piece-glyph{color:#ff9a54;text-shadow:0 0 8px #ff4b24,0 2px 2px #4b1008}
+body[data-style="prism"] .piece-glyph{background:linear-gradient(135deg,#ff5d8f,#ffd76b,#63e6ff,#b78cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4px #a8cfff)}
+body[data-style="cyber"] .piece-glyph{color:#63f5ff;text-shadow:0 0 8px #00bcd4,2px 0 #f05bff}
+body[data-style="aurora"] .piece-glyph{background:linear-gradient(135deg,#8dffc4,#8dbbff,#d99cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 5px #77e9d2)}
