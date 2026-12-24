@@ -601,3 +601,26 @@ body[data-style="aurora"] .piece-glyph{background:linear-gradient(135deg,#8dffc4
 .fatality[data-effect="aurora"] .fatality-card{box-shadow:0 0 58px #8dffc4aa!important;border-color:#8dffc4!important}
 .fatality[data-effect="electric"] .fatality-card{box-shadow:0 0 58px #63f5ffaa!important;border-color:#63f5ff!important;text-shadow:0 0 9px #63f5ff}
 .fatality[data-effect="crown"] .fatality-card{box-shadow:0 0 58px #f3d36baa!important;border-color:#f3d36b!important}
+
+
+/* 1.3.80 — MABUNI developer identity + iOS safe-area/touch refinements */
+@keyframes mabuniHue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
+@keyframes mabuniText{0%{background-position:0% 50%}100%{background-position:300% 50%}}
+.dev-rgb-name{background:linear-gradient(90deg,#ff4b7d,#ffcf5a,#72f5bd,#61c9ff,#c18aff,#ff4b7d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:mabuniText 4s linear infinite;font-weight:900;text-shadow:none!important}
+.player-token.dev-frame,.sc-profile-avatar.dev-frame{border:2px solid transparent!important;box-shadow:0 0 0 2px #fff4,0 0 12px #67dfff,0 0 24px #bd79ff!important;animation:mabuniHue 5s linear infinite}
+.fatality .dev-cash-rain{position:absolute;inset:0;overflow:hidden;z-index:2;pointer-events:none}
+.dev-cash-rain i{position:absolute;left:var(--x);top:-12%;font-style:normal;font-size:clamp(17px,4vw,30px);font-weight:900;color:#f4d77c;text-shadow:0 0 12px #e9bd4b;animation:devCashDrop 3.4s var(--delay) cubic-bezier(.2,.65,.3,1) both}
+@keyframes devCashDrop{0%{transform:translateY(-8vh) rotate(0);opacity:0}12%{opacity:1}78%{opacity:1}100%{transform:translateY(105vh) rotate(540deg);opacity:0}}
+.dev-finish-avatar{position:absolute;z-index:4;left:50%;top:25%;transform:translateX(-50%);width:clamp(100px,24vw,170px);height:clamp(100px,24vw,170px);border-radius:50%;display:grid;place-items:center;align-content:center;gap:8px;background:#111923;border:3px solid #f4d77c;box-shadow:0 0 0 5px #f4d77c33,0 0 60px #f4d77c99;overflow:hidden;animation:devAvatarIn .8s .5s cubic-bezier(.16,1,.3,1) both}
+.dev-finish-avatar img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.dev-finish-avatar strong{position:absolute;bottom:0;left:0;right:0;padding:7px 3px;background:#080b10c9;color:#f8e2a6;text-align:center;font:800 9px ui-monospace;letter-spacing:1px}
+@keyframes devAvatarIn{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+.dev-final-spark{position:absolute;z-index:5;left:50%;top:5%;font-size:clamp(38px,9vw,70px);color:#fff1a8;text-shadow:0 0 18px #fff,0 0 42px #ffc94f;animation:devSparkDrop 2.4s 1.1s ease-in both}
+@keyframes devSparkDrop{0%{transform:translate(-50%,-20px) scale(.4);opacity:0}35%{opacity:1}75%{transform:translate(-50%,38vh) scale(1.2);opacity:1}100%{transform:translate(-50%,43vh) scale(2.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.dev-rgb-name,.player-token.dev-frame,.sc-profile-avatar.dev-frame,.dev-cash-rain i,.dev-finish-avatar,.dev-final-spark{animation:none!important}}
+html{min-height:100%;-webkit-text-size-adjust:100%;touch-action:pan-y}
+body{min-height:100vh;min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;touch-action:manipulation}
+.fatality{padding:calc(20px + env(safe-area-inset-top,0px)) 14px calc(20px + env(safe-area-inset-bottom,0px))}
+@supports(height: -webkit-fill-available){body{min-height:-webkit-fill-available}}
+@media(max-width:600px){.game-layout{min-width:0}.board-column,.game-side{min-width:0;width:100%}.game-screen{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}.game-actions button{min-height:42px}.fatality-card{width:min(94vw,480px);max-height:82dvh;overflow:auto}.dev-finish-avatar{top:19%}}
