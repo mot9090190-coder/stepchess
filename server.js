@@ -79,6 +79,7 @@ io.on("connection", socket => {
 
   socket.on("room:join", ({ code, name, profile } = {}) => {
     code = String(code || "").toUpperCase().trim();
+    if (!/^[A-Z0-9]{6}$/.test(code)) return socket.emit("room:error", "Неверный формат кода: нужно 6 латинских букв или цифр");
     const room = rooms.get(code);
     if (!room) return socket.emit("room:error", "Комната не найдена");
     if (room.players.length >= 2) return socket.emit("room:error", "Комната уже заполнена");
