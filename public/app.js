@@ -172,6 +172,7 @@ function updateStatus(){
   if(mode==="online")socket.emit("game:finish",{code:roomCode,result:game.in_draw()?"draw":"mate",winner:game.in_checkmate()?(game.turn()==="w"?"b":"w"):null});
   if(mode==="bot")botSay(game.in_checkmate()?(game.turn()==="w"?"victory":"defeat"): "draw");
   showFatality();
+  if(mode==="bot")setTimeout(()=>{if(game.game_over()&&!analysisPending)analyzeGame()},900);
  }
  $("bottomDetail").textContent=over?(game.in_checkmate()?"Мат · партия завершена":"Партия завершена"):(game.turn()==="w"?"Ход белых":"Ход чёрных");
  $("topDetail").textContent=game.in_check()?"Король под шах":mode==="bot"?(bots.find(x=>x[0]===selectedBot)?.[2]||"—")+" ELO":"Соперник";
