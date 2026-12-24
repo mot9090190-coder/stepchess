@@ -100,7 +100,7 @@ document.querySelectorAll(".ui-theme").forEach(b=>b.onclick=()=>{uiTheme=b.datas
 function applyBotPortrait(face,id){
  const bot=bots.find(x=>x[0]===id),name=bot?.[1]||id;
  const slots={anand:0,barret:1,batman:2,capablanca:3,carlsen:4,caruana:5,chico:6,doom:7,fischer:8,gojo:9,ishowspeed:10,jane:11,jason:12,joker:13,kai:14,kardashian:15,kasparov:16,kim:17,l:18,light:19,lucifer:20,messi:21,nakamura:22,parrot:23,pep:24,polgar:25,robin:27,ronaldo:28,ryuk:29};
- const index=slots[id];
+ const index=slots[id],legacySlots={trump:6,superman:14,tal:18},legacyIndex=legacySlots[id];
  face.querySelector(".portrait-image")?.remove();face.querySelector("b")?.remove();face.querySelector("i")?.remove();face.textContent="";
  if(Number.isInteger(index)){
   const col=index%6,row=Math.floor(index/6);
@@ -108,6 +108,14 @@ function applyBotPortrait(face,id){
   face.style.setProperty("background-repeat","no-repeat","important");
   face.style.setProperty("background-size","600% 600%","important");
   face.style.setProperty("background-position",(col*20)+"% "+(row*24)+"%","important");
+  face.style.setProperty("background-color","transparent","important");
+  face.classList.add("has-portrait");face.classList.remove("generated","portrait-fallback");
+ }else if(Number.isInteger(legacyIndex)){
+  const col=legacyIndex%6,row=Math.floor(legacyIndex/6);
+  face.style.setProperty("background-image",'url("/portraits-final.png?v=1.3.54")',"important");
+  face.style.setProperty("background-repeat","no-repeat","important");
+  face.style.setProperty("background-size","600% 500%","important");
+  face.style.setProperty("background-position",(col/5*100)+"% "+(row/4*100)+"%","important");
   face.style.setProperty("background-color","transparent","important");
   face.classList.add("has-portrait");face.classList.remove("generated","portrait-fallback");
  }else{
