@@ -140,7 +140,7 @@ let fatalityTriggered=false;
 function showFatality(){
  if(fatalityTriggered||!["bot","local"].includes(mode)||!game.game_over())return;
  fatalityTriggered=true;
- const mate=game.in_checkmate(),draw=game.is_draw(),botWon=mode==="bot"&&mate&&game.turn()==="w";
+ const mate=game.in_checkmate(),draw=game.is_draw(),botWon=mode==="bot"&&mate&&game.turn()==="b";
  const names={parrot:"KAR-KAR!",doom:"LATVERIA WINS",lucifer:"DEAL SEALED",chico:"MOGGED",barret:"SERVING CHECKMATE",trump:"THE GREATEST WIN",kim:"HISTORIC VICTORY",kardashian:"MAIN CHARACTER",kai:"CHAT GOES WILD",ishowspeed:"SIUUU!",messi:"VAMOS · CAMPEÓN",ronaldo:"SIUUUU!",batman:"CASE CLOSED",superman:"HOPE PREVAILS",robin:"TITANS VICTORY",gojo:"DOMAIN EXPANSION",capablanca:"TECHNICAL FINISH",tal:"SACRIFICED",polgar:"TACTICAL STORM",fischer:"PERFECT EXECUTION",anand:"RAPID FINISH",kasparov:"INITIATIVE WON",nakamura:"CLUTCH MODE",caruana:"PRECISE FINISH",carlsen:"ENDGAME MASTERCLASS",jane:"READ LIKE A BOOK",pep:"TOTAL CONTROL",l:"CASE SOLVED",ryuk:"LAST PAGE"};
  const title=mode==="local"?(mate?"CHECKMATE":draw?"DRAW":"GAME OVER"):botWon?(names[selectedBot]||((bots.find(x=>x[0]===selectedBot)?.[1]||"OPPONENT").toUpperCase()+" WINS")):mate?"YOU WON":"DRAW";
  const line=mode==="local"?(mate?"Мат. Партия завершена.":draw?"Ничья. Хорошая борьба.":"Партия завершена."):botWon?(selectedBot==="chico"?"Чико переиграл тебя. No drama, только MOGGED.":selectedBot==="messi"?"La Pulga завершила партию. Vamos!":selectedBot==="ronaldo"?"Работа сделана. SIUUU!":selectedBot==="jane"?"Джейн прочитал позицию раньше тебя.":"Соперник поставил точку в партии. Реванш открыт."):mate?"Ты поставил мат. Отличная партия.":"Ничья. Никто не уступил.";
