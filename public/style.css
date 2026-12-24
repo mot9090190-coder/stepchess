@@ -659,3 +659,31 @@ button,input,select{font:inherit;touch-action:manipulation}
 .piece.black .piece-glyph{color:#050607!important;-webkit-text-stroke:.35px #050607!important;text-shadow:0 1px 1px #000!important}
 .piece-svg{display:none!important}
 @media(max-width:600px){.piece-glyph{font-size:clamp(28px,8vmin,50px)!important}}
+
+
+/* 1.3.101 — lighter outlines, centered glyphs, charcoal black pieces */
+.piece{overflow:visible!important}
+.piece-glyph{
+ display:block!important;
+ font-size:clamp(26px,7.5vmin,60px)!important;
+ line-height:1!important;
+ transform:translateY(2%)!important;
+ -webkit-text-stroke-width:.65px!important;
+ paint-order:stroke fill!important;
+}
+.piece.white .piece-glyph{
+ color:#f7f4e9!important;
+ -webkit-text-stroke:.65px #3c3a35!important;
+ text-shadow:0 1px 1px #1117!important;
+}
+.piece.black .piece-glyph{
+ color:#686d73!important;
+ -webkit-text-stroke:.7px #171b20!important;
+ text-shadow:0 1px 1px #0008!important;
+}
+@media(max-width:600px){
+ .piece-glyph{font-size:clamp(25px,7.2vmin,48px)!important;transform:translateY(2%)!important}
+}
+.sc-replay-board .piece-glyph{transform:translateY(2%)!important}
+.sc-replay-board .piece.white .piece-glyph{color:#f7f4e9;-webkit-text-stroke:.65px #3c3a35}
+.sc-replay-board .piece.black .piece-glyph{color:#686d73;-webkit-text-stroke:.7px #171b20}
