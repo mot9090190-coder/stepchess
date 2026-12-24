@@ -273,7 +273,7 @@ socket.on("connect",()=>$("connection").textContent="ONLINE");socket.on("disconn
 
 let tournamentState=null,tournamentActiveMatch=null,tournamentReturn=false;
 try{tournamentState=JSON.parse(localStorage.getItem("sc-tournament-state")||"null");if(tournamentState){tournamentState.simulating=false;tournamentState.activeMatch=null;tournamentState.errors=tournamentState.errors||[];}}catch(e){tournamentState=null;}
-function scPersistTournament(){if(tournamentState){tournamentState.simulating=false;tournamentState.activeMatch=null;localStorage.setItem("sc-tournament-state",JSON.stringify(tournamentState));}}
+function scPersistTournament(){if(tournamentState){const snapshot=JSON.parse(JSON.stringify(tournamentState));snapshot.simulating=false;snapshot.activeMatch=null;localStorage.setItem("sc-tournament-state",JSON.stringify(snapshot));}}
 $("tournamentOpen").onclick=()=>{show("tournamentScreen");if(tournamentState){renderTournament();runTournamentSimulations()}};
 $("createTournament").onclick=()=>{
  const total=Math.max(2,Math.min(16,Number($("tournamentTotal").value)||8));
