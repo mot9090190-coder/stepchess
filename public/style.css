@@ -478,7 +478,3 @@ body[data-ui-theme="graphite"] .screen h1,body[data-ui-theme="graphite"] .screen
 body[data-ui-theme="winter"] .screen h1,body[data-ui-theme="winter"] .screen h2,body[data-ui-theme="winter"] .screen h3{color:#e2efff}
 body[data-ui-theme="graphite"] .menu-card,body[data-ui-theme="graphite"] .bot-option,body[data-ui-theme="graphite"] .tournament-results{background:#1a2029!important;border-color:#3a4553!important;color:#e2e7ef!important}
 body[data-ui-theme="winter"] .menu-card,body[data-ui-theme="winter"] .bot-option,body[data-ui-theme="winter"] .tournament-results{background:#102138!important;border-color:#2c4b6c!important;color:#e2efff!important}
-
-/* STEP CHESS original roster portrait atlas */
-.bot-face .portrait-tile{position:absolute;inset:0;width:100%;height:100%;background-repeat:no-repeat;background-color:#17191d;border-radius:inherit;z-index:2}
-.bot-face.has-portrait:before,.bot-face.has-portrait:after{display:none}
