@@ -1,6 +1,6 @@
 {
   "name": "step-chess",
-  "version": "1.3.92",
+  "version": "1.3.93",
   "private": true,
   "description": "STEP CHESS football edition with Stockfish",
   "main": "server.js",
