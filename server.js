@@ -37,7 +37,7 @@ let engineInfo = { ok: false, js: false, wasm: false, path: null };
 try {
   const stockfish = require("stockfish");
   const enginePath = stockfish.findEngine("lite-single");
-  const wasmPath = enginePath.replace(/\\.js$/i, ".wasm");
+  const wasmPath = enginePath.replace(/\.js$/i, ".wasm");
   engineInfo = {
     ok: fs.existsSync(enginePath) && fs.existsSync(wasmPath),
     js: fs.existsSync(enginePath),
