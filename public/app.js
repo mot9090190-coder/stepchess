@@ -586,7 +586,7 @@ function advanceKnockout(){
  if(next.length===1&&next[0].bye)t.champion=next[0].a;
 }
 $("fatalityClose").onclick=()=>$("fatality").classList.add("hidden");
-$("fatalityAnalysisBtn")?.addEventListener("click",()=>{$("fatality").classList.add("hidden");show("gameScreen");$("gameSummary").scrollIntoView({behavior:"smooth",block:"center"});if(!analysisPending)analyzeGame()});
+$("fatalityAnalysisBtn")?.addEventListener("click",()=>{$("fatality").classList.add("hidden");show("gameScreen");$("analysisBtn").scrollIntoView({behavior:"smooth",block:"center"});if(!analysisPending)analyzeGame()});
 $("rematchBtn")?.addEventListener("click",()=>{if(mode==="bot"){$("fatality").classList.add("hidden");$("startBot").click();return}if(mode==="online"&&roomCode){socket.emit("room:rematch-offer",{code:roomCode});$("rematchBtn").disabled=true;$("rematchBtn").textContent="Ожидаем ответ…";toast("Предложение реванша отправлено")}});$("rematchDeclineBtn")?.addEventListener("click",()=>{$("fatality").classList.add("hidden");if(mode==="online"&&roomCode)socket.emit("room:rematch-response",{code:roomCode,accept:false})});
 
 /* Durable local mirror for profile, achievements, archive and tournament data. */
