@@ -87,10 +87,10 @@ app.get("/health", (_, res) => res.json({
 }));
 
 io.on("connection", socket => {
-  socket.on("room:create", ({ name, profile, timeControl } = {}) => {
+  socket.on("room:create", ({ name, profile, timeControl, token } = {}) => {
     const code = Math.random().toString(36).slice(2, 8).toUpperCase();
     const room = {
-      players: [{ id: socket.id, name: String(name || "Игрок").slice(0, 20), color: "w", profile: profile || {} }],
+      players: [{ id: socket.id, token: String(token || ""), connected: true, name: String(name || "Игрок").slice(0, 20), color: "w", profile: profile || {} }],
       fen: null,
       clock: (()=>{const parts=String(timeControl||"0+0").split("+").map(Number),base=Math.max(0,Math.min(3600,parts[0]||0))*1000,inc=Math.max(0,Math.min(60,parts[1]||0))*1000;return {enabled:base>0,initialMs:base,incrementMs:inc,remaining:{w:base,b:base},turn:"w",lastTick:null,active:false}})()
     };
@@ -101,7 +101,7 @@ io.on("connection", socket => {
     io.to(code).emit("room:profiles", { profiles: [{ color: "w", profile: profile || {} }] });
   });
 
-  socket.on("room:join", ({ code, name, profile } = {}) => {
+  socket.on("room:join", ({ code, name, profile, token } = {}) => {
     code = String(code || "").toUpperCase().trim();
     if (!/^[A-Z0-9]{6}$/.test(code)) return socket.emit("room:error", "Неверный формат кода: нужно 6 латинских букв или цифр");
     const room = rooms.get(code);
@@ -109,6 +109,8 @@ io.on("connection", socket => {
     if (room.players.length >= 2) return socket.emit("room:error", "Комната уже заполнена");
     room.players.push({
       id: socket.id,
+      token: String(token || ""),
+      connected: true,
       name: String(name || "Игрок").slice(0, 20),
       color: "b",
       profile: profile || {}
@@ -129,6 +131,29 @@ io.on("connection", socket => {
       profiles: room.players.map(p => ({ color: p.color, profile: p.profile }))
     });
     io.to(code).emit("clock:state", room.clock);
+  });
+
+  socket.on("room:rejoin", ({ code, token } = {}) => {
+    const c = String(code || "").toUpperCase().trim();
+    const t = String(token || "");
+    const room = rooms.get(c);
+    if (!room || !t) return socket.emit("room:error", "Комната больше недоступна. Создай новую.");
+    const player = room.players.find(p => p.token && p.token === t);
+    if (!player) return socket.emit("room:error", "Не удалось восстановить место в комнате.");
+    player.id = socket.id;
+    player.connected = true;
+    socket.join(c);
+    socket.emit("room:joined", {
+      code: c, color: player.color,
+      players: room.players.map(p => ({ name: p.name, color: p.color, profile: p.profile })),
+      fen: room.fen, clock: room.clock
+    });
+    io.to(c).emit("room:players", { players: room.players.map(p => ({ name: p.name, color: p.color, profile: p.profile })) });
+    io.to(c).emit("room:profiles", { profiles: room.players.map(p => ({ color: p.color, profile: p.profile })) });
+    if (room.clock?.enabled && room.players.length === 2 && !room.clock.active) {
+      room.clock.active = true; room.clock.lastTick = Date.now(); armRoomClock(c, room);
+    }
+    io.to(c).emit("clock:state", room.clock);
   });
 
   socket.on("room:rematch-offer", ({code} = {}) => { const c=String(code||"").toUpperCase(),room=rooms.get(c); if(!room||!room.players.some(p=>p.id===socket.id)||room.players.length!==2)return; const target=room.players.find(p=>p.id!==socket.id); if(!target)return; room.rematchPending=socket.id; io.to(target.id).emit("room:rematch-offer"); });
@@ -167,19 +192,20 @@ io.on("connection", socket => {
     });
   });
 
-  socket.on("game:state", ({ code, fen, san } = {}) => {
+  socket.on("game:state", ({ code, fen, san } = {}, ack) => {
     const normalizedCode = String(code || "").toUpperCase();
     const room = rooms.get(normalizedCode);
-    if (!room || !room.players.some(p => p.id === socket.id)) return;
-    if (typeof fen !== "string" || fen.length > 120) return;
+    if (!room || !room.players.some(p => p.id === socket.id)) { if (ack) ack({ ok:false, error:"room_missing" }); return; }
+    if (typeof fen !== "string" || fen.length > 120) { if (ack) ack({ ok:false, error:"bad_fen" }); return; }
     if(room.clock?.enabled&&room.clock.active){const mover=room.clock.turn,elapsed=Math.max(0,Date.now()-(room.clock.lastTick||Date.now()));room.clock.remaining[mover]-=elapsed;if(room.clock.remaining[mover]<=0){room.clock.active=false;clearTimeout(room.clockTimer);io.to(normalizedCode).emit("game:finish",{result:"timeout",winner:mover==="w"?"b":"w",loser:mover});return;}room.clock.remaining[mover]+=room.clock.incrementMs;room.clock.turn=fen.split(" ")[1]==="b"?"b":"w";room.clock.lastTick=Date.now();armRoomClock(normalizedCode,room);io.to(normalizedCode).emit("clock:state",room.clock);}
     room.fen = fen;
     socket.to(normalizedCode).emit("game:state", { fen, san: String(san || "").slice(0, 20) });
+    if (ack) ack({ ok: true, fen });
   });
 
   socket.on("disconnect", () => {
     for (const [code, room] of rooms) {
-      room.players = room.players.filter(p => p.id !== socket.id);
+      room.players.forEach(p => { if (p.id === socket.id) { p.connected = false; p.id = null; } });
       if(room.players.length<2&&room.clock){room.clock.active=false;clearTimeout(room.clockTimer);}
       if (!room.players.length) rooms.delete(code);
       else io.to(code).emit("room:players", {
