@@ -1,0 +1,11 @@
+{
+  "appId": "com.mabuni.stepchess",
+  "appName": "STEP CHESS",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
