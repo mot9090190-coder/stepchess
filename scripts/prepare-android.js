@@ -8,7 +8,11 @@ const engineDir = path.join(publicDir, "engine");
 fs.mkdirSync(vendorDir, { recursive: true });
 fs.mkdirSync(engineDir, { recursive: true });
 
-const socketClient = require.resolve("socket.io-client/dist/socket.io.min.js");
+const socketEntry = require.resolve("socket.io-client");
+const socketClient = path.resolve(path.dirname(socketEntry), "../../dist/socket.io.min.js");
+if (!fs.existsSync(socketClient)) {
+  throw new Error("Socket.IO browser bundle not found at " + socketClient);
+}
 fs.copyFileSync(socketClient, path.join(vendorDir, "socket.io.min.js"));
 
 const stockfish = require("stockfish");
