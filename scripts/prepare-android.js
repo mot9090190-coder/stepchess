@@ -13,7 +13,7 @@ fs.copyFileSync(socketClient, path.join(vendorDir, "socket.io.min.js"));
 
 const stockfish = require("stockfish");
 const enginePath = stockfish.findEngine("lite-single");
-const wasmPath = enginePath.replace(/\\.js$/i, ".wasm");
+const wasmPath = enginePath.replace(/\.js$/i, ".wasm");
 if (!fs.existsSync(enginePath) || !fs.existsSync(wasmPath)) {
   throw new Error("Stockfish lite-single JS/WASM files are missing");
 }
