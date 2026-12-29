@@ -3,13 +3,6 @@ name: Build STEP CHESS Android APK
 on:
   push:
     branches: [main]
-    paths:
-      - "package.json"
-      - "package-lock.json"
-      - "capacitor.config.json"
-      - "public/**"
-      - "scripts/prepare-android.js"
-      - ".github/workflows/android-apk.yml"
   workflow_dispatch:
 
 permissions:
